@@ -3,52 +3,6 @@ Option Explicit
 
 Private Const RES_SEP As String = "||"
 
-'===============================================================================
-' МОДУЛЬ: ResiduseOneTroop
-'
-' ЛОГІКА ТИПІВ ОПЕРАЦІЙ БЕРЕТЬСЯ З КОЛОНКИ "Запасне поле2":
-'
-' 1. "надходження"
-'    - впливає ТІЛЬКИ на підрозділ у полі "Куди";
-'    - кількість береться з "Надійшло".
-'
-' 2. "вибуття"
-'    - впливає ТІЛЬКИ на підрозділ у полі "Звідки";
-'    - кількість береться з "Вибуло".
-'
-' 3. "внутрішнє переміщення"
-'    - віднімається у підрозділу "Звідки";
-'    - додається підрозділу "Куди";
-'    - у поточній структурі бази кількість зберігається у "Вибуло";
-'    - для сумісності зі старими даними, якщо "Вибуло" = 0,
-'      використовується "Надійшло".
-'
-' Це відновлює логіку першого UpdateResiduseDetailed:
-' звичайне "надходження" не повинно автоматично списувати майно з поля "Звідки".
-'===============================================================================
-
-
-'===============================================================================
-' ОСНОВНА КНОПКА "ОНОВИТИ" НА АРКУШІ "Довідка по підрозділу 2.0"
-'
-' Формує довідку:
-' B  №
-' C  Підрозділ
-' D  МВО
-' E  Найменування
-' F  Ціна
-' G  Надійшло за період
-' H  Вибуло за період
-' I  Залишок на кінець періоду
-' J  Примітка
-' K  Категорія
-' L  Одиниця виміру
-' M  Код номенклатури
-' N  Залишок на початок періоду (службова прихована колонка)
-'
-' Якщо форму вибору підрозділу закрити без вибору, пропонується
-' сформувати довідку одразу за всіма підрозділами.
-'===============================================================================
 Public Sub UpdateResiduseDetailed2()
 
     Dim wb As Workbook
@@ -57,44 +11,51 @@ Public Sub UpdateResiduseDetailed2()
     Dim frm As UserForm1
     Dim dictUnits As Object
     Dim unitArray() As Variant
-    Dim cell As Range
+    Dim data As Variant
     Dim unitKey As Variant
     Dim selectedUnit As String
     Dim buildAllUnits As Boolean
     Dim answer As VbMsgBoxResult
     Dim startDate As Date
     Dim endDate As Date
-    Dim i As Long
+    Dim i As Long, nRows As Long
+    Dim colFrom As Long, colTo As Long
+    Dim uFrom As String, uTo As String
 
     Set wb = ThisWorkbook
     Set wsData = wb.Worksheets("База")
     Set tbAllData = wsData.ListObjects("AllData")
 
+    If tbAllData.DataBodyRange Is Nothing Then
+        MsgBox "У таблиці AllData немає даних.", vbExclamation, "Довідка по підрозділу 2.0"
+        Exit Sub
+    End If
+
     Set dictUnits = CreateObject("Scripting.Dictionary")
+    dictUnits.CompareMode = vbTextCompare
 
-    For Each cell In tbAllData.ListColumns("Звідки").DataBodyRange
-        If Len(Trim$(CStr(cell.value))) > 0 Then
-            If Not dictUnits.exists(CStr(cell.value)) Then
-                dictUnits.Add CStr(cell.value), Nothing
-            End If
-        End If
-    Next cell
+    colFrom = tbAllData.ListColumns("Звідки").Index
+    colTo = tbAllData.ListColumns("Куди").Index
+    data = tbAllData.DataBodyRange.Value2
+    nRows = UBound(data, 1)
 
-    For Each cell In tbAllData.ListColumns("Куди").DataBodyRange
-        If Len(Trim$(CStr(cell.value))) > 0 Then
-            If Not dictUnits.exists(CStr(cell.value)) Then
-                dictUnits.Add CStr(cell.value), Nothing
-            End If
+    For i = 1 To nRows
+        uFrom = ResClean(data(i, colFrom))
+        uTo = ResClean(data(i, colTo))
+        If Not ResIsWriteOff(uFrom) Then
+            If Not dictUnits.exists(uFrom) Then dictUnits.Add uFrom, Nothing
         End If
-    Next cell
+        If Not ResIsWriteOff(uTo) Then
+            If Not dictUnits.exists(uTo) Then dictUnits.Add uTo, Nothing
+        End If
+    Next i
 
     If dictUnits.count = 0 Then
-        MsgBox "У базі не знайдено підрозділів.", vbExclamation
+        MsgBox "У базі не знайдено підрозділів.", vbExclamation, "Довідка по підрозділу 2.0"
         Exit Sub
     End If
 
     ReDim unitArray(1 To dictUnits.count, 1 To 1)
-
     i = 1
     For Each unitKey In dictUnits.Keys
         unitArray(i, 1) = unitKey
@@ -107,22 +68,19 @@ Public Sub UpdateResiduseDetailed2()
     frm.show
 
     If frm.ListBox1.ListIndex <> -1 Then
-        selectedUnit = CStr(frm.ListBox1.value)
+        selectedUnit = ResClean(frm.ListBox1.value)
         buildAllUnits = False
         Unload frm
     Else
         Unload frm
-
         answer = MsgBox( _
             "Підрозділ не вибрано." & vbCrLf & vbCrLf & _
             "Сформувати довідку за ВСІМА підрозділами?" & vbCrLf & vbCrLf & _
             "Так — сформувати за всіма підрозділами." & vbCrLf & _
             "Ні — закрити без формування.", _
-            vbYesNo + vbQuestion, _
-            "Формування довідки")
+            vbYesNo + vbQuestion, "Формування довідки")
 
         If answer = vbNo Then Exit Sub
-
         buildAllUnits = True
         selectedUnit = vbNullString
     End If
@@ -139,18 +97,6 @@ Public Sub UpdateResiduseDetailed2()
 
 End Sub
 
-
-'===============================================================================
-' ПУБЛІЧНИЙ РОБОЧИЙ МЕТОД.
-'
-' ЙОГО ВИКОРИСТОВУЄ CreateAddOneForOneTroop / CreateAddOneForAllTroops.
-'
-' buildAllUnits = False:
-'   формує тільки selectedUnit.
-'
-' buildAllUnits = True:
-'   формує всі підрозділи ОДНИМ проходом по AllData.
-'===============================================================================
 Public Sub BuildResiduseDetailedReport( _
     ByVal selectedUnit As String, _
     ByVal startDate As Date, _
@@ -163,42 +109,35 @@ Public Sub BuildResiduseDetailedReport( _
     Dim tbAllData As ListObject
 
     Dim dict As Object
-    Dim i As Long
-    Dim dataCount As Long
-    Dim rowIndex As Long
-    Dim counter As Long
-
-    Dim rowDateValue As Variant
-    Dim rowDate As Date
-
-    Dim fromVal As String
-    Dim toVal As String
-    Dim operationType As String
-
-    Dim mvoFrom As String
-    Dim mvoTo As String
-
-    Dim catFrom As String
-    Dim catTo As String
-
-    Dim itemName As String
-    Dim itemCode As String
-    Dim itemUnit As String
-    Dim itemNote As String
-    Dim itemPrice As Variant
-
-    Dim qIn As Double
-    Dim qOut As Double
-    Dim movementQty As Double
-
-    Dim key As String
-    Dim itemKey As Variant
-    Dim a As Variant
-    Dim parts() As String
-    Dim endBalance As Double
+    Dim dictMeta As Object
+    Dim dictDocs As Object
     Dim dictInternal As Object
-    Dim docType As String
-    Dim docNum As String
+
+    Dim data As Variant
+    Dim dataCount As Long, i As Long, k As Long
+    Dim counter As Long, nOut As Long
+
+    Dim colDocDate As Long, colFrom As Long, colTo As Long, colOp As Long
+    Dim colIn As Long, colOut As Long, colName As Long, colCode As Long
+    Dim colUnit As Long, colPrice As Long, colNote As Long
+    Dim colDocType As Long, colDocNum As Long
+    Dim colMvoFrom As Long, colMvoTo As Long, colCatFrom As Long, colCatTo As Long
+
+    Dim rowDate As Date
+    Dim fromVal As String, toVal As String, docType As String, docNum As String, opType As String
+    Dim mvoFrom As String, mvoTo As String
+    Dim catFrom As String, catTo As String, catUse As String
+    Dim itemName As String, itemCode As String, itemUnit As String, itemNote As String
+    Dim itemPrice As Double
+    Dim qIn As Double, qOut As Double, qty As Double
+    Dim a As Variant, meta As Variant, parts() As String
+    Dim allKeys As Variant
+    Dim out() As Variant
+    Dim qStart As Double, pIn As Double, pOut As Double, pRet As Double, pDes As Double
+    Dim endBalance As Double
+    Dim docsStr As String
+    Dim oldCalc As XlCalculation
+    Dim pct As Single
 
     If endDate < startDate Then
         Err.Raise vbObjectError + 701, "BuildResiduseDetailedReport", _
@@ -209,14 +148,68 @@ Public Sub BuildResiduseDetailedReport( _
     Set wsData = wb.Worksheets("База")
     Set wsOut = wb.Worksheets("Довідка по підрозділу 2.0")
     Set tbAllData = wsData.ListObjects("AllData")
-    Set dict = CreateObject("Scripting.Dictionary")
-    Set dictInternal = ResBuildInternalUnits(tbAllData)   ' підрозділи, які отримували майно (для розпізнавання повернень)
 
+    If tbAllData.DataBodyRange Is Nothing Then Exit Sub
+
+    selectedUnit = ResClean(selectedUnit)
+    oldCalc = Application.Calculation
+
+    On Error GoTo ErrHandler
     Application.ScreenUpdating = False
+    Application.EnableEvents = False
+    Application.Calculation = xlCalculationManual
 
-    '---------------------------------------------------------------------------
-    ' Очищення і структура довідки
-    '---------------------------------------------------------------------------
+    Set dict = CreateObject("Scripting.Dictionary")
+    dict.CompareMode = vbTextCompare
+    Set dictMeta = CreateObject("Scripting.Dictionary")
+    dictMeta.CompareMode = vbTextCompare
+    Set dictDocs = CreateObject("Scripting.Dictionary")
+    dictDocs.CompareMode = vbTextCompare
+
+    With tbAllData
+        colDocDate = .ListColumns("Дата документа").Index
+        colFrom = .ListColumns("Звідки").Index
+        colTo = .ListColumns("Куди").Index
+        colOp = .ListColumns("Запасне поле2").Index
+        colIn = .ListColumns("Надійшло").Index
+        colOut = .ListColumns("Вибуло").Index
+        colName = .ListColumns("Найменування").Index
+        colCode = .ListColumns("Код номенклатури").Index
+        colUnit = .ListColumns("Одиниця виміру").Index
+        colPrice = .ListColumns("Ціна").Index
+        colNote = .ListColumns("Примітка").Index
+        colDocType = .ListColumns("Тип документа").Index
+        colDocNum = .ListColumns("№ документа").Index
+        colMvoFrom = .ListColumns("МВО звідки").Index
+        colMvoTo = .ListColumns("МВО куди").Index
+        colCatFrom = .ListColumns("Категорія").Index
+        colCatTo = .ListColumns("Запасне поле3").Index
+    End With
+
+    data = tbAllData.DataBodyRange.Value2
+    dataCount = UBound(data, 1)
+
+    ' Прохід 1: словник внутрішніх підрозділів (по всій базі, незалежно від періоду)
+    Set dictInternal = CreateObject("Scripting.Dictionary")
+    dictInternal.CompareMode = vbTextCompare
+
+    For i = 1 To dataCount
+        fromVal = ResClean(data(i, colFrom))
+        toVal = ResClean(data(i, colTo))
+        qOut = ResSafeNum(data(i, colOut))
+
+        If ResIsSklad(fromVal) And qOut > 0 And Len(toVal) > 0 Then
+            If Not ResIsSklad(toVal) And Not ResIsWriteOff(toVal) Then
+                dictInternal(toVal) = True
+            End If
+        ElseIf ResIsWriteOff(toVal) And qOut > 0 And Len(fromVal) > 0 Then
+            If Not ResIsSklad(fromVal) Then
+                dictInternal(fromVal) = True
+            End If
+        End If
+    Next i
+
+    If wsOut.AutoFilterMode Then wsOut.AutoFilterMode = False
     wsOut.Range("B8:Q" & wsOut.Rows.count).ClearContents
 
     With wsOut
@@ -236,8 +229,7 @@ Public Sub BuildResiduseDetailedReport( _
         .Cells(7, 15).value = "Повернено (службова)"
         .Cells(7, 16).value = "Знищено (службова)"
         .Cells(7, 17).value = "Документи (службова)"
-        .Columns("N").Hidden = True
-        .Columns("O:Q").Hidden = True
+        .Columns("N:Q").Hidden = True
     End With
 
     On Error Resume Next
@@ -246,480 +238,246 @@ Public Sub BuildResiduseDetailedReport( _
     Else
         wsOut.Range("selectedUnit").value = selectedUnit
     End If
-    On Error GoTo 0
+    On Error GoTo ErrHandler
 
-    dataCount = tbAllData.ListRows.count
-
-    '---------------------------------------------------------------------------
-    ' ОДИН ПРОХІД ПО БАЗІ.
-    '
-    ' КРИТИЧНО:
-    ' напрямок руху визначається НЕ лише по "Звідки"/"Куди",
-    ' а спочатку по "Запасне поле2" = тип операції.
-    '---------------------------------------------------------------------------
+    ' Прохід 2: єдина подійно-балансова логіка (Common.gs / Config.gs)
     For i = 1 To dataCount
-
-        rowDateValue = tbAllData.DataBodyRange(i, _
-                       tbAllData.ListColumns("Дата документа").Index).value
-
-        If IsDate(rowDateValue) Then
-
-            rowDate = CDate(rowDateValue)
-
-            'Операції після кінця звітного періоду не впливають на звіт.
-            If rowDate <= endDate Then
-
-                fromVal = Trim$(CStr(tbAllData.DataBodyRange(i, _
-                          tbAllData.ListColumns("Звідки").Index).value))
-
-                toVal = Trim$(CStr(tbAllData.DataBodyRange(i, _
-                        tbAllData.ListColumns("Куди").Index).value))
-
-                operationType = LCase$(Trim$(CStr(tbAllData.DataBodyRange(i, _
-                                tbAllData.ListColumns("Запасне поле2").Index).value)))
-
-                qIn = SafeDoubleResiduse(tbAllData.DataBodyRange(i, _
-                      tbAllData.ListColumns("Надійшло").Index).value)
-
-                qOut = SafeDoubleResiduse(tbAllData.DataBodyRange(i, _
-                       tbAllData.ListColumns("Вибуло").Index).value)
-
-                itemName = CStr(tbAllData.DataBodyRange(i, _
-                           tbAllData.ListColumns("Найменування").Index).value)
-
-                itemCode = CStr(tbAllData.DataBodyRange(i, _
-                           tbAllData.ListColumns("Код номенклатури").Index).value)
-
-                itemUnit = CStr(tbAllData.DataBodyRange(i, _
-                           tbAllData.ListColumns("Одиниця виміру").Index).value)
-
-                itemPrice = tbAllData.DataBodyRange(i, _
-                            tbAllData.ListColumns("Ціна").Index).value
-
-                itemNote = CStr(tbAllData.DataBodyRange(i, _
-                           tbAllData.ListColumns("Примітка").Index).value)
-
-                docType = ResTxt(tbAllData.DataBodyRange(i, _
-                          tbAllData.ListColumns("Тип документа").Index).value)
-
-                docNum = ResTxt(tbAllData.DataBodyRange(i, _
-                         tbAllData.ListColumns("№ документа").Index).value)
-
-                Select Case operationType
-
-                    '===========================================================
-                    ' 1. НАДХОДЖЕННЯ
-                    '
-                    ' Додаємо ТІЛЬКИ підрозділу "Куди".
-                    ' Поле "Звідки" у такому рядку НЕ є підставою для списання.
-                    '===========================================================
-                    Case "надходження"
-
-                        movementQty = qIn
-
-                        If movementQty <> 0 And Len(toVal) > 0 Then
-
-                            If buildAllUnits Or toVal = selectedUnit Then
-
-                                mvoTo = CStr(tbAllData.DataBodyRange(i, _
-                                        tbAllData.ListColumns("МВО куди").Index).value)
-
-                                catTo = CStr(tbAllData.DataBodyRange(i, _
-                                        tbAllData.ListColumns("Запасне поле3").Index).value)
-
-                                key = MakeResiduseKey( _
-                                        toVal, mvoTo, itemName, itemPrice, itemUnit, _
-                                        catTo, itemNote, itemCode)
-
-                                UpdateResiduseDictionary _
-                                    dict, key, rowDate, startDate, endDate, _
-                                    movementQty, True, 1, _
-                                        ResDocEntry(1, docType, docNum, rowDate, itemNote)
-
-                            End If
-
-                        End If
-
-
-                        '-----------------------------------------------------------
-                        ' ПОВЕРНЕННЯ З ПІДРОЗДІЛУ НА СКЛАД.
-                        ' Накладна повернення записується як "надходження":
-                        '   Звідки = підрозділ, Куди = склад.
-                        ' Крім надходження на склад, ця кількість ВИБУВАЄ з
-                        ' підрозділу "Звідки" (інакше повернення не видно у "Вибуло").
-                        ' Надходження від постачальника сюди не потрапляє.
-                        '-----------------------------------------------------------
-                        If movementQty <> 0 And Len(fromVal) > 0 Then
-
-                            If ResIsReturn(fromVal, toVal, dictInternal) Then
-
-                                If buildAllUnits Or fromVal = selectedUnit Then
-
-                                    mvoFrom = CStr(tbAllData.DataBodyRange(i, _
-                                              tbAllData.ListColumns("МВО звідки").Index).value)
-
-                                    catFrom = CStr(tbAllData.DataBodyRange(i, _
-                                              tbAllData.ListColumns("Категорія").Index).value)
-
-                                    key = MakeResiduseKey( _
-                                            fromVal, mvoFrom, itemName, itemPrice, itemUnit, _
-                                            catFrom, itemNote, itemCode)
-
-                                    UpdateResiduseDictionary _
-                                        dict, key, rowDate, startDate, endDate, _
-                                        movementQty, False, 2, _
-                                        ResDocEntry(2, docType, docNum, rowDate, itemNote)
-
-                                End If
-
-                            End If
-
-                        End If
-
-
-                    '===========================================================
-                    ' 2. ВИБУТТЯ
-                    '
-                    ' Віднімаємо ТІЛЬКИ у підрозділу "Звідки".
-                    ' Поле "Куди" у такому рядку НЕ є підставою для надходження.
-                    '===========================================================
-                    Case "вибуття"
-
-                        movementQty = qOut
-
-                        If movementQty <> 0 And Len(fromVal) > 0 Then
-
-                            If buildAllUnits Or fromVal = selectedUnit Then
-
-                                mvoFrom = CStr(tbAllData.DataBodyRange(i, _
-                                          tbAllData.ListColumns("МВО звідки").Index).value)
-
-                                catFrom = CStr(tbAllData.DataBodyRange(i, _
-                                          tbAllData.ListColumns("Категорія").Index).value)
-
-                                key = MakeResiduseKey( _
-                                        fromVal, mvoFrom, itemName, itemPrice, itemUnit, _
-                                        catFrom, itemNote, itemCode)
-
-                                UpdateResiduseDictionary _
-                                    dict, key, rowDate, startDate, endDate, _
-                                    movementQty, False, 3, _
-                                        ResDocEntry(3, docType, docNum, rowDate, itemNote)
-
-                            End If
-
-                        End If
-
-
-                    '===========================================================
-                    ' 3. ВНУТРІШНЄ ПЕРЕМІЩЕННЯ
-                    '
-                    ' Одна і та сама кількість:
-                    '   - віднімається у "Звідки";
-                    '   - додається у "Куди".
-                    '
-                    ' У поточній базі така кількість записується у "Вибуло".
-                    ' Якщо у старому рядку вона записана у "Надійшло",
-                    ' використовуємо qIn як запасний варіант.
-                    '===========================================================
-                    Case "внутрішнє переміщення"
-
-                        movementQty = qOut
-                        If movementQty = 0 Then movementQty = qIn
-
-                        If movementQty <> 0 Then
-
-                            '---------------------------------------------------
-                            ' ДОДАЄМО ОТРИМУВАЧУ
-                            '---------------------------------------------------
-                            If Len(toVal) > 0 Then
-
-                                If buildAllUnits Or toVal = selectedUnit Then
-
-                                    mvoTo = CStr(tbAllData.DataBodyRange(i, _
-                                            tbAllData.ListColumns("МВО куди").Index).value)
-
-                                    catTo = CStr(tbAllData.DataBodyRange(i, _
-                                            tbAllData.ListColumns("Запасне поле3").Index).value)
-
-                                    key = MakeResiduseKey( _
-                                            toVal, mvoTo, itemName, itemPrice, itemUnit, _
-                                            catTo, itemNote, itemCode)
-
-                                    UpdateResiduseDictionary _
-                                        dict, key, rowDate, startDate, endDate, _
-                                        movementQty, True, 1, _
-                                        ResDocEntry(1, docType, docNum, rowDate, itemNote)
-
-                                End If
-
-                            End If
-
-                            '---------------------------------------------------
-                            ' ВІДНІМАЄМО У ВІДПРАВНИКА
-                            '---------------------------------------------------
-                            If Len(fromVal) > 0 Then
-
-                                If buildAllUnits Or fromVal = selectedUnit Then
-
-                                    mvoFrom = CStr(tbAllData.DataBodyRange(i, _
-                                              tbAllData.ListColumns("МВО звідки").Index).value)
-
-                                    catFrom = CStr(tbAllData.DataBodyRange(i, _
-                                              tbAllData.ListColumns("Категорія").Index).value)
-
-                                    key = MakeResiduseKey( _
-                                            fromVal, mvoFrom, itemName, itemPrice, itemUnit, _
-                                            catFrom, itemNote, itemCode)
-
-                                    UpdateResiduseDictionary _
-                                        dict, key, rowDate, startDate, endDate, _
-                                        movementQty, False, 2, _
-                                        ResDocEntry(2, docType, docNum, rowDate, itemNote)
-
-                                End If
-
-                            End If
-
-                        End If
-
-
-                    '===========================================================
-                    ' НЕВІДОМИЙ / ПОРОЖНІЙ ТИП ОПЕРАЦІЇ
-                    '
-                    ' Нічого не рахуємо, щоб не створювати помилковий рух.
-                    '===========================================================
-                    Case Else
-                        'Навмисно пропускаємо.
-
-                End Select
-
+        If Not ResTryDate(data(i, colDocDate), rowDate) Then GoTo NextRow
+        If rowDate > endDate Then GoTo NextRow
+
+        itemName = ResClean(data(i, colName))
+        If Len(itemName) = 0 Then GoTo NextRow
+
+        fromVal = ResClean(data(i, colFrom))
+        toVal = ResClean(data(i, colTo))
+        opType = LCase$(ResClean(data(i, colOp)))
+        qIn = ResSafeNum(data(i, colIn))
+        qOut = ResSafeNum(data(i, colOut))
+
+        itemCode = ResClean(data(i, colCode))
+        itemUnit = ResClean(data(i, colUnit))
+        itemPrice = ResSafeNum(data(i, colPrice))
+        itemNote = ResClean(data(i, colNote))
+        catFrom = ResClean(data(i, colCatFrom))
+        catTo = ResClean(data(i, colCatTo))
+        mvoFrom = ResClean(data(i, colMvoFrom))
+        mvoTo = ResClean(data(i, colMvoTo))
+        docType = ResClean(data(i, colDocType))
+        docNum = ResClean(data(i, colDocNum))
+
+        If Len(catTo) > 0 Then catUse = catTo Else catUse = catFrom
+
+        If ResIsWriteOff(toVal) Then
+            ' Статус "Знищено": списується з підрозділу, на Склад НЕ впливає
+            If qOut > 0 Then qty = qOut Else qty = qIn
+            If qty > 0 And Len(fromVal) > 0 And Not ResIsSklad(fromVal) Then
+                If buildAllUnits Or StrComp(fromVal, selectedUnit, vbTextCompare) = 0 Then
+                    ResAccumulate dict, dictMeta, dictDocs, _
+                        fromVal, mvoFrom, itemCode, itemName, itemPrice, itemUnit, _
+                        catFrom, itemNote, rowDate, startDate, _
+                        0#, qty, 0#, qty, _
+                        ResDocEntry(3, docType, docNum, rowDate, itemNote), False
+                End If
+            End If
+
+        ElseIf ResIsSklad(fromVal) And Not ResIsSklad(toVal) Then
+            ' Статус "Видано": зі Складу на Підрозділ
+            If qOut > 0 Then qty = qOut Else qty = qIn
+            If qty > 0 Then
+                If Len(toVal) > 0 And Not ResIsWriteOff(toVal) Then
+                    If buildAllUnits Or StrComp(toVal, selectedUnit, vbTextCompare) = 0 Then
+                        ResAccumulate dict, dictMeta, dictDocs, _
+                            toVal, mvoTo, itemCode, itemName, itemPrice, itemUnit, _
+                            catUse, itemNote, rowDate, startDate, _
+                            qty, 0#, 0#, 0#, _
+                            ResDocEntry(1, docType, docNum, rowDate, itemNote), True
+                    End If
+                End If
+
+                If buildAllUnits Or StrComp(fromVal, selectedUnit, vbTextCompare) = 0 Then
+                    ResAccumulate dict, dictMeta, dictDocs, _
+                        fromVal, mvoFrom, itemCode, itemName, itemPrice, itemUnit, _
+                        catFrom, itemNote, rowDate, startDate, _
+                        0#, qty, 0#, 0#, _
+                        ResDocEntry(2, docType, docNum, rowDate, itemNote), False
+                End If
+            End If
+
+        ElseIf ResIsSklad(toVal) And Not ResIsSklad(fromVal) Then
+            ' Статус "Повернено" або "Отримано" на Склад
+            If qIn > 0 Then qty = qIn Else qty = qOut
+            If qty > 0 Then
+                If buildAllUnits Or StrComp(toVal, selectedUnit, vbTextCompare) = 0 Then
+                    ResAccumulate dict, dictMeta, dictDocs, _
+                        toVal, mvoTo, itemCode, itemName, itemPrice, itemUnit, _
+                        catUse, itemNote, rowDate, startDate, _
+                        qty, 0#, 0#, 0#, _
+                        ResDocEntry(1, docType, docNum, rowDate, itemNote), True
+                End If
+
+                If ResIsReturnToSklad(fromVal, LCase$(docType), opType, dictInternal) Then
+                    If buildAllUnits Or StrComp(fromVal, selectedUnit, vbTextCompare) = 0 Then
+                        ResAccumulate dict, dictMeta, dictDocs, _
+                            fromVal, mvoFrom, itemCode, itemName, itemPrice, itemUnit, _
+                            catFrom, itemNote, rowDate, startDate, _
+                            0#, qty, qty, 0#, _
+                            ResDocEntry(2, docType, docNum, rowDate, itemNote), False
+                    End If
+                End If
+            End If
+
+        ElseIf Len(fromVal) > 0 And Len(toVal) > 0 And StrComp(fromVal, toVal, vbTextCompare) <> 0 Then
+            ' Пряма передача між двома підрозділами (Склад не змінюється)
+            If qOut > 0 Then qty = qOut Else qty = qIn
+            If qty > 0 Then
+                If Not ResIsWriteOff(toVal) Then
+                    If buildAllUnits Or StrComp(toVal, selectedUnit, vbTextCompare) = 0 Then
+                        ResAccumulate dict, dictMeta, dictDocs, _
+                            toVal, mvoTo, itemCode, itemName, itemPrice, itemUnit, _
+                            catUse, itemNote, rowDate, startDate, _
+                            qty, 0#, 0#, 0#, _
+                            ResDocEntry(1, docType, docNum, rowDate, itemNote), True
+                    End If
+                End If
+                If Not ResIsWriteOff(fromVal) Then
+                    If buildAllUnits Or StrComp(fromVal, selectedUnit, vbTextCompare) = 0 Then
+                        ResAccumulate dict, dictMeta, dictDocs, _
+                            fromVal, mvoFrom, itemCode, itemName, itemPrice, itemUnit, _
+                            catFrom, itemNote, rowDate, startDate, _
+                            0#, qty, 0#, 0#, _
+                            ResDocEntry(2, docType, docNum, rowDate, itemNote), False
+                    End If
+                End If
             End If
         End If
 
-        If dataCount > 0 Then
-            Call ProgressBar.Progress(i / dataCount * 100)
+NextRow:
+        If i Mod 500 = 0 Then
+            pct = CSng(i / dataCount * 90)
+            Call ProgressBar.Progress(pct)
         End If
-
     Next i
 
-    '---------------------------------------------------------------------------
-    ' Виведення готової довідки
-    '
-    ' a(1) = залишок на початок
-    ' a(2) = надійшло за період
-    ' a(3) = вибуло за період
-    '
-    ' Залишок на кінець = a(1) + a(2) - a(3)
-    '---------------------------------------------------------------------------
-    rowIndex = 8
+    nOut = dict.count
     counter = 0
+    If nOut > 0 Then
+        ReDim out(1 To nOut, 1 To 16)
+        allKeys = dict.Keys
 
-    For Each itemKey In dict.Keys
+        For k = 0 To nOut - 1
+            parts = Split(allKeys(k), RES_SEP)
+            a = dict(allKeys(k))
+            qStart = Round(CDbl(a(0)), 6)
+            pIn = Round(CDbl(a(1)), 6)
+            pOut = Round(CDbl(a(2)), 6)
+            pRet = Round(CDbl(a(3)), 6)
+            pDes = Round(CDbl(a(4)), 6)
+            endBalance = Round(qStart + pIn - pOut, 6)
 
-        a = dict(itemKey)
-        endBalance = CDbl(a(1)) + CDbl(a(2)) - CDbl(a(3))
+            ' Для підрозділів відсікаємо від'ємний залишок до 0 (як у Common.gs)
+            If Not ResIsSklad(parts(0)) And endBalance < 0 Then endBalance = 0
 
-        'Показуємо і позиції з нульовим кінцевим залишком,
-        'якщо за період був рух.
-        If CDbl(a(1)) <> 0 Or CDbl(a(2)) <> 0 Or CDbl(a(3)) <> 0 Or endBalance <> 0 Then
+            If (endBalance <> 0) Or (pIn <> 0) Or (pOut <> 0) Then
+                counter = counter + 1
+                meta = dictMeta(allKeys(k))
+                docsStr = vbNullString
+                If dictDocs.exists(allKeys(k)) Then docsStr = dictDocs(allKeys(k))
 
-            parts = Split(CStr(itemKey), RES_SEP)
-            counter = counter + 1
+                out(counter, 1) = counter                     ' B: №
+                out(counter, 2) = parts(0)                    ' C: Підрозділ
+                out(counter, 3) = meta(2)                     ' D: МВО
+                out(counter, 4) = parts(2)                    ' E: Найменування
+                out(counter, 5) = ResSafeNum(parts(3))        ' F: Ціна
+                out(counter, 6) = pIn                         ' G: Надійшло
+                out(counter, 7) = pOut                        ' H: Вибуло
+                out(counter, 8) = endBalance                  ' I: Залишок
+                out(counter, 9) = meta(1)                     ' J: Примітка
+                out(counter, 10) = meta(0)                    ' K: Категорія
+                out(counter, 11) = parts(4)                   ' L: Одиниця виміру
+                out(counter, 12) = parts(1)                   ' M: Код номенклатури
+                out(counter, 13) = qStart                     ' N: Залишок на початок
+                out(counter, 14) = pRet                       ' O: Повернено
+                out(counter, 15) = pDes                       ' P: Знищено
+                out(counter, 16) = docsStr                    ' Q: Документи (формат ¦ / §)
+            End If
+        Next k
 
-            wsOut.Cells(rowIndex, 2).value = counter
-            wsOut.Cells(rowIndex, 3).value = parts(0)               'Підрозділ
-            wsOut.Cells(rowIndex, 4).value = parts(1)               'МВО
-            wsOut.Cells(rowIndex, 5).value = parts(2)               'Найменування
-            wsOut.Cells(rowIndex, 6).value = parts(3)               'Ціна
-            wsOut.Cells(rowIndex, 7).value = CDbl(a(2))             'Надійшло
-            wsOut.Cells(rowIndex, 8).value = CDbl(a(3))             'Вибуло
-            wsOut.Cells(rowIndex, 9).value = endBalance             'Залишок
-            wsOut.Cells(rowIndex, 10).value = parts(6)              'Примітка
-            wsOut.Cells(rowIndex, 11).value = parts(5)              'Категорія
-            wsOut.Cells(rowIndex, 12).value = parts(4)              'Од. вим.
-            wsOut.Cells(rowIndex, 13).value = parts(7)              'Код
-            wsOut.Cells(rowIndex, 14).value = CDbl(a(1))            'Залишок на початок
-            wsOut.Cells(rowIndex, 15).value = CDbl(a(5))            'Повернено (службова)
-            wsOut.Cells(rowIndex, 16).value = CDbl(a(6))            'Знищено (службова)
-            wsOut.Cells(rowIndex, 17).value = CStr(a(4))            'Документи (службова)
-
-            rowIndex = rowIndex + 1
-
+        If counter > 0 Then
+            wsOut.Range("B8").Resize(counter, 16).value = out
         End If
-    Next itemKey
+    End If
 
-    If wsOut.AutoFilterMode Then wsOut.AutoFilterMode = False
-
-    If rowIndex > 8 Then
-        wsOut.Range("B7:N" & rowIndex - 1).AutoFilter
+    If counter > 0 Then
+        wsOut.Range("B7:N" & (7 + counter)).AutoFilter
     Else
         wsOut.Range("B7:N7").AutoFilter
     End If
 
+    pct = 100
+    Call ProgressBar.Progress(pct)
+
+CleanExit:
+    Application.Calculation = oldCalc
+    Application.EnableEvents = True
     Application.ScreenUpdating = True
+    Exit Sub
 
+ErrHandler:
+    Application.Calculation = oldCalc
+    Application.EnableEvents = True
+    Application.ScreenUpdating = True
+    MsgBox "Помилка " & Err.Number & ": " & Err.Description, vbCritical, "BuildResiduseDetailedReport"
 End Sub
 
+Private Sub ResAccumulate( _
+    ByRef dict As Object, ByRef dictMeta As Object, ByRef dictDocs As Object, _
+    ByVal unitName As String, ByVal mvoName As String, _
+    ByVal itemCode As String, ByVal itemName As String, _
+    ByVal itemPrice As Double, ByVal itemUnit As String, _
+    ByVal catVal As String, ByVal noteVal As String, _
+    ByVal rowDate As Date, ByVal startDate As Date, _
+    ByVal dIn As Double, ByVal dOut As Double, _
+    ByVal dRet As Double, ByVal dDes As Double, _
+    ByVal docEntry As String, ByVal isIncoming As Boolean)
 
-'===============================================================================
-' Додає одну операцію у словник залишків.
-'
-' a(1) = залишок на початок періоду
-' a(2) = надходження за період
-' a(3) = вибуття за період
-'===============================================================================
-Private Sub UpdateResiduseDictionary( _
-    ByRef dict As Object, _
-    ByVal key As String, _
-    ByVal rowDate As Date, _
-    ByVal startDate As Date, _
-    ByVal endDate As Date, _
-    ByVal qty As Double, _
-    ByVal isIncoming As Boolean, _
-    Optional ByVal status As Long = 0, _
-    Optional ByVal docEntry As String = "")
-
-    ' a(1) = залишок на початок, a(2) = надійшло, a(3) = вибуло,
-    ' a(4) = документи періоду (службовий текст),
-    ' a(5) = з "вибуло": повернено на склад, a(6) = з "вибуло": знищено
+    Dim key As String
     Dim a As Variant
+    Dim curMeta As Variant
 
-    If dict.exists(key) Then
-        a = dict(key)
-    Else
-        ReDim a(1 To 6)
+    ' Ключ БЕЗ категорії та примітки -> +29 і -29 зводяться в один рядок
+    key = unitName & RES_SEP & itemCode & RES_SEP & itemName & RES_SEP & CStr(itemPrice) & RES_SEP & itemUnit
+
+    If Not dict.exists(key) Then
+        dict.Add key, Array(0#, 0#, 0#, 0#, 0#)
+        dictMeta.Add key, Array(catVal, noteVal, mvoName)
+    ElseIf isIncoming Then
+        curMeta = dictMeta(key)
+        If Len(catVal) > 0 Then curMeta(0) = catVal
+        If Len(noteVal) > 0 Then curMeta(1) = noteVal
+        If Len(mvoName) > 0 Then curMeta(2) = mvoName
+        dictMeta(key) = curMeta
     End If
 
+    a = dict(key)
     If rowDate < startDate Then
-
-        If isIncoming Then
-            a(1) = CDbl(a(1)) + qty
-        Else
-            a(1) = CDbl(a(1)) - qty
+        a(0) = CDbl(a(0)) + dIn - dOut
+    Else
+        a(1) = CDbl(a(1)) + dIn
+        a(2) = CDbl(a(2)) + dOut
+        a(3) = CDbl(a(3)) + dRet
+        a(4) = CDbl(a(4)) + dDes
+        If Len(docEntry) > 0 Then
+            If Not dictDocs.exists(key) Then
+                dictDocs.Add key, docEntry
+            Else
+                dictDocs(key) = dictDocs(key) & docEntry
+            End If
         End If
-
-    ElseIf rowDate <= endDate Then
-
-        If isIncoming Then
-            a(2) = CDbl(a(2)) + qty
-        Else
-            a(3) = CDbl(a(3)) + qty
-            If status = 2 Then a(5) = CDbl(a(5)) + qty
-            If status = 3 Then a(6) = CDbl(a(6)) + qty
-        End If
-
-        a(4) = CStr(a(4)) & docEntry
-
     End If
-
     dict(key) = a
-
 End Sub
 
-
-Private Function MakeResiduseKey( _
-    ByVal unitName As String, _
-    ByVal mvoName As String, _
-    ByVal itemName As String, _
-    ByVal itemPrice As Variant, _
-    ByVal itemUnit As String, _
-    ByVal itemCategory As String, _
-    ByVal itemNote As String, _
-    ByVal itemCode As String) As String
-
-    MakeResiduseKey = _
-        unitName & RES_SEP & _
-        mvoName & RES_SEP & _
-        itemName & RES_SEP & _
-        CStr(itemPrice) & RES_SEP & _
-        itemUnit & RES_SEP & _
-        itemCategory & RES_SEP & _
-        itemNote & RES_SEP & _
-        itemCode
-
-End Function
-
-
-Private Function SafeDoubleResiduse(ByVal v As Variant) As Double
-
-    If IsError(v) Or IsEmpty(v) Or Len(Trim$(CStr(v))) = 0 Then
-        SafeDoubleResiduse = 0
-    ElseIf IsNumeric(v) Then
-        SafeDoubleResiduse = CDbl(v)
-    Else
-        SafeDoubleResiduse = 0
-    End If
-
-End Function
-
-
-'===============================================================================
-' Вибір періоду при ручному формуванні "Довідка по підрозділу 2.0".
-' За замовчуванням використовує дати з "Додаток 1".
-'===============================================================================
-Private Function AskResidusePeriod(ByRef startDate As Date, ByRef endDate As Date) As Boolean
-
-    Dim wsAddOne As Worksheet
-    Dim defaultFrom As Variant
-    Dim defaultTo As Variant
-    Dim v As Variant
-
-    Set wsAddOne = ThisWorkbook.Worksheets("Додаток 1")
-
-    On Error Resume Next
-    defaultFrom = wsAddOne.Range("AddOnePeriodFrom").value
-    defaultTo = wsAddOne.Range("AddOnePeriodTo").value
-    On Error GoTo 0
-
-    If Not IsDate(defaultFrom) Then defaultFrom = DateSerial(Year(Date), 1, 1)
-    If Not IsDate(defaultTo) Then defaultTo = Date
-
-    v = Application.InputBox( _
-        Prompt:="Введіть дату початку періоду у форматі дд.мм.рррр", _
-        Title:="Дата З", _
-        Default:=Format$(CDate(defaultFrom), "dd.mm.yyyy"), _
-        Type:=2)
-
-    If VarType(v) = vbBoolean And v = False Then Exit Function
-
-    If Not IsDate(v) Then
-        MsgBox "Некоректна дата початку періоду.", vbExclamation
-        Exit Function
-    End If
-
-    startDate = CDate(v)
-
-    v = Application.InputBox( _
-        Prompt:="Введіть дату кінця періоду у форматі дд.мм.рррр", _
-        Title:="Дата ПО", _
-        Default:=Format$(CDate(defaultTo), "dd.mm.yyyy"), _
-        Type:=2)
-
-    If VarType(v) = vbBoolean And v = False Then Exit Function
-
-    If Not IsDate(v) Then
-        MsgBox "Некоректна дата кінця періоду.", vbExclamation
-        Exit Function
-    End If
-
-    endDate = CDate(v)
-
-    If endDate < startDate Then
-        MsgBox "Дата кінця періоду не може бути раніше дати початку.", vbExclamation
-        Exit Function
-    End If
-
-    AskResidusePeriod = True
-
-End Function
-
-
-'===============================================================================
-' Збереження довідки — залишено сумісним з попередньою логікою.
-'===============================================================================
 Public Sub SaveResiduseOneUnit2()
-
     ThisWorkbook.Sheets("Довідка по підрозділу 2.0").Copy
 
     Dim WbNew As Workbook
@@ -727,7 +485,6 @@ Public Sub SaveResiduseOneUnit2()
     Dim fileName As String
 
     Set WbNew = ActiveWorkbook
-
     For Each shp In WbNew.Worksheets(1).Shapes
         shp.Delete
     Next shp
@@ -735,100 +492,78 @@ Public Sub SaveResiduseOneUnit2()
     fileName = ", залишки МЦ станом на " & Date
     WbNew.Worksheets(1).Range("A3").value = fileName
 
+    Application.DisplayAlerts = False
     WbNew.SaveAs _
         fileName:=ThisWorkbook.Path & Application.PathSeparator & _
                   CleanFileName(WbNew.Worksheets(1).Range("selectedUnit").value & _
                   fileName & ".xlsx"), _
         FileFormat:=xlOpenXMLWorkbook
+    Application.DisplayAlerts = True
 
-    MsgBox "Файл з залишками матеріальних цінностей збережений в тій же папці, де файл бази даних", _
-           vbInformation, ThisWorkbook.Path
-
+    MsgBox "Файл із залишками збережено в папці з книгою.", vbInformation, ThisWorkbook.Path
 End Sub
 
-
-'===============================================================================
-' ДОПОМІЖНІ ФУНКЦІЇ: повернення на склад і документи руху
-'===============================================================================
-
-Private Function ResFS() As String
-    ResFS = ChrW(166)      ' роздільник полів запису документа
+Private Function ResIsSklad(ByVal u As String) As Boolean
+    ResIsSklad = (Left$(LCase$(Trim$(u)), 5) = "склад")
 End Function
 
-Private Function ResES() As String
-    ResES = ChrW(167)      ' роздільник записів документів
+Private Function ResIsWriteOff(ByVal u As String) As Boolean
+    Dim t As String
+    t = LCase$(Trim$(u))
+    ResIsWriteOff = (Len(t) = 0 Or InStr(1, t, "списан", vbTextCompare) > 0 Or InStr(1, t, "знищен", vbTextCompare) > 0)
 End Function
 
-Private Function ResTxt(ByVal v As Variant) As String
-    If IsError(v) Then Exit Function
-    If IsNull(v) Then Exit Function
-    ResTxt = CStr(v)
-End Function
-
-Private Function ResUnitKey(ByVal s As String) As String
-    s = Replace(s, ChrW(160), "")
-    s = Replace(s, " ", "")
-    ResUnitKey = LCase$(s)
-End Function
-
-Private Function ResColArray(ByVal tb As ListObject, ByVal colName As String) As Variant
-    Dim rng As Range
-    Dim arr() As Variant
-
-    Set rng = tb.ListColumns(colName).DataBodyRange
-    If rng.Cells.count = 1 Then
-        ReDim arr(1 To 1, 1 To 1)
-        arr(1, 1) = rng.value
-        ResColArray = arr
-    Else
-        ResColArray = rng.value
+Private Function ResIsReturnToSklad(ByVal uFrom As String, ByVal docType As String, ByVal opType As String, ByVal dictInternal As Object) As Boolean
+    If Len(uFrom) = 0 Then Exit Function
+    If ResIsSklad(uFrom) Then Exit Function
+    If StrComp(uFrom, "А4219", vbTextCompare) = 0 Then Exit Function
+    If InStr(1, docType, "акт приймання-передач", vbTextCompare) > 0 Then Exit Function
+    If dictInternal.exists(uFrom) Or opType = "внутрішнє переміщення" Then
+        ResIsReturnToSklad = True
     End If
 End Function
 
-' Підрозділи, які мали майно: кому видавали ("внутрішнє переміщення", Куди)
-' і звідки вибувало ("вибуття", Звідки). Склади сюди не потрапляють.
-Private Function ResBuildInternalUnits(ByVal tb As ListObject) As Object
-    Dim d As Object
-    Dim aF As Variant, aT As Variant, aOp As Variant
-    Dim n As Long, r As Long
-    Dim op As String, k As String
-
-    Set d = CreateObject("Scripting.Dictionary")
-    Set ResBuildInternalUnits = d
-    If tb.DataBodyRange Is Nothing Then Exit Function
-
-    n = tb.DataBodyRange.Rows.count
-    aF = ResColArray(tb, "Звідки")
-    aT = ResColArray(tb, "Куди")
-    aOp = ResColArray(tb, "Запасне поле2")
-
-    For r = 1 To n
-        op = LCase$(Trim$(ResTxt(aOp(r, 1))))
-        k = ""
-        If op = "внутрішнє переміщення" Then
-            k = ResUnitKey(ResTxt(aT(r, 1)))
-        ElseIf op = "вибуття" Then
-            k = ResUnitKey(ResTxt(aF(r, 1)))
-        End If
-        If Len(k) > 0 And Left$(k, 5) <> "склад" Then
-            If Not d.exists(k) Then d.Add k, 1
-        End If
-    Next r
+Private Function ResClean(ByVal v As Variant) As String
+    Dim s As String
+    If IsError(v) Or IsNull(v) Or IsEmpty(v) Then Exit Function
+    s = Trim$(Replace(CStr(v), ChrW(160), " "))
+    Do While InStr(s, "  ") > 0
+        s = Replace(s, "  ", " ")
+    Loop
+    ResClean = s
 End Function
 
-' "надходження", де Звідки - підрозділ, який отримував майно, а Куди - склад = повернення
-Private Function ResIsReturn(ByVal fromVal As String, ByVal toVal As String, ByVal internalUnits As Object) As Boolean
-    Dim k As String
-
-    k = ResUnitKey(fromVal)
-    If Len(k) = 0 Then Exit Function
-    If k = ResUnitKey(toVal) Then Exit Function
-    If InStr(1, toVal, "склад", vbTextCompare) = 0 Then Exit Function
-    If internalUnits Is Nothing Then Exit Function
-    ResIsReturn = internalUnits.exists(k)
+Private Function ResSafeNum(ByVal v As Variant) As Double
+    Dim s As String, decSep As String
+    If IsError(v) Or IsNull(v) Or IsEmpty(v) Then Exit Function
+    Select Case VarType(v)
+        Case vbDouble, vbSingle, vbInteger, vbLong, vbCurrency, vbDecimal, vbByte
+            ResSafeNum = CDbl(v)
+            Exit Function
+    End Select
+    s = Trim$(Replace(Replace(CStr(v), ChrW(160), ""), " ", ""))
+    If Len(s) = 0 Then Exit Function
+    decSep = Application.DecimalSeparator
+    s = Replace(Replace(s, ".", decSep), ",", decSep)
+    If IsNumeric(s) Then ResSafeNum = CDbl(s)
 End Function
 
-' Серійний номер у "Примітці": є цифри, 4-30 літер/цифр. Інакше "" (це просто коментар).
+Private Function ResTryDate(ByVal v As Variant, ByRef d As Date) As Boolean
+    If IsError(v) Or IsNull(v) Or IsEmpty(v) Then Exit Function
+    If VarType(v) = vbDate Then
+        d = CDate(v)
+        ResTryDate = True
+    ElseIf IsNumeric(v) Then
+        If CDbl(v) > 0 And CDbl(v) < 2958466 Then
+            d = CDate(CDbl(v))
+            ResTryDate = True
+        End If
+    ElseIf IsDate(v) Then
+        d = CDate(v)
+        ResTryDate = True
+    End If
+End Function
+
 Private Function ResSerialText(ByVal s As String) As String
     Dim i As Long, ch As Long, cnt As Long
     Dim hasDigit As Boolean
@@ -848,12 +583,51 @@ Private Function ResSerialText(ByVal s As String) As String
     If hasDigit And cnt >= 4 And cnt <= 30 And Len(s) <= 40 Then ResSerialText = s
 End Function
 
-' Запис про документ руху: статус ¦ тип ¦ номер ¦ дата ¦ с/н §
-' статус: 1 = видано, 2 = повернено, 3 = знищено
 Private Function ResDocEntry(ByVal st As Long, ByVal docType As String, ByVal docNum As String, _
                              ByVal rowDate As Date, ByVal itemNote As String) As String
     Dim serial As String
     If st = 3 Then serial = ResSerialText(itemNote)
-    ResDocEntry = CStr(st) & ResFS() & Trim$(docType) & ResFS() & Trim$(docNum) & ResFS() & _
-                  CStr(CLng(rowDate)) & ResFS() & serial & ResES()
+    ResDocEntry = CStr(st) & ChrW(166) & Trim$(docType) & ChrW(166) & Trim$(docNum) & ChrW(166) & _
+                  CStr(CLng(rowDate)) & ChrW(166) & serial & ChrW(167)
 End Function
+
+Private Function AskResidusePeriod(ByRef startDate As Date, ByRef endDate As Date) As Boolean
+    Dim wsAddOne As Worksheet
+    Dim defaultFrom As Variant, defaultTo As Variant, v As Variant
+
+    On Error Resume Next
+    Set wsAddOne = ThisWorkbook.Worksheets("Додаток 1")
+    If Not wsAddOne Is Nothing Then
+        defaultFrom = wsAddOne.Range("AddOnePeriodFrom").value
+        defaultTo = wsAddOne.Range("AddOnePeriodTo").value
+    End If
+    On Error GoTo 0
+
+    If Not IsDate(defaultFrom) Then defaultFrom = DateSerial(Year(Date), 1, 1)
+    If Not IsDate(defaultTo) Then defaultTo = Date
+
+    v = Application.InputBox("Введіть дату початку періоду у форматі дд.мм.рррр", "Дата З", _
+                             Format$(CDate(defaultFrom), "dd.mm.yyyy"), Type:=2)
+    If VarType(v) = vbBoolean And v = False Then Exit Function
+    If Not IsDate(v) Then
+        MsgBox "Некоректна дата початку періоду.", vbExclamation
+        Exit Function
+    End If
+    startDate = CDate(v)
+
+    v = Application.InputBox("Введіть дату кінця періоду у форматі дд.мм.рррр", "Дата ПО", _
+                             Format$(CDate(defaultTo), "dd.mm.yyyy"), Type:=2)
+    If VarType(v) = vbBoolean And v = False Then Exit Function
+    If Not IsDate(v) Then
+        MsgBox "Некоректна дата кінця періоду.", vbExclamation
+        Exit Function
+    End If
+    endDate = CDate(v)
+
+    If endDate < startDate Then
+        MsgBox "Дата кінця періоду не може бути раніше дати початку.", vbExclamation
+        Exit Function
+    End If
+    AskResidusePeriod = True
+End Function
+

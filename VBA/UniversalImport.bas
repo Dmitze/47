@@ -70,7 +70,7 @@ Dim QuantityThings  As Double
 Dim СategoryThings  As String
 Dim СategoryThingsTo    As String
 Dim ItemNumber  As String
-Dim Note    As String
+Dim note    As String
 Dim Note1   As String
 Dim Note2   As String
 Dim Note3   As String
@@ -183,7 +183,7 @@ Dim tbActual As ListObject
                           
                           
 '                          NumberDemand
-                          Note = Cells(WOffRow.Row, 10).value 'субрахунок
+                          note = Cells(WOffRow.Row, 10).value 'субрахунок
                           СategoryThings = Cells(WOffRow.Row, 11).value 'додаткове поле
                           СategoryThingsTo = Cells(WOffRow.Row, 12).value 'додаткове поле
                           
@@ -211,7 +211,7 @@ Dim tbActual As ListObject
                            ArrDoc(arrRow, 13) = DateDoc
                            ArrDoc(arrRow, 14) = Number
                            ArrDoc(arrRow, 15) = NumberClear
-                           ArrDoc(arrRow, 16) = Note
+                           ArrDoc(arrRow, 16) = note
                            
                            ArrDoc(arrRow, 17) = Executor
                            ArrDoc(arrRow, 18) = ItemNumber
@@ -310,7 +310,7 @@ Dim tbActual As ListObject
                           ItemNumber = Cells(DocRow.Row, 3).value 'номенклатурний номер
 '                          NumberBasis = Cells(DocRow.Row, 8).value 'підстава для списання
                           price = Cells(DocRow.Row, 6).value 'ціна
-                          Note = Cells(DocRow.Row, 14).value
+                          note = Cells(DocRow.Row, 14).value
                           Note1 = ContentAdd
                           Note2 = Cells(DocRow.Row, 16).value
                           Note3 = Cells(DocRow.Row, 17).value
@@ -339,7 +339,7 @@ Dim tbActual As ListObject
                            ArrDoc(arrRow, 13) = DateDoc
                            ArrDoc(arrRow, 14) = Number
                            ArrDoc(arrRow, 15) = NumberClear
-                           ArrDoc(arrRow, 16) = Note
+                           ArrDoc(arrRow, 16) = note
                            
                            ArrDoc(arrRow, 17) = Executor
                            ArrDoc(arrRow, 18) = ItemNumber
@@ -431,7 +431,7 @@ Dim tbActual As ListObject
                           ItemNumber = Cells(DocRow.Row, 3).value 'номенклатурний номер
 '                          NumberBasis = Cells(DocRow.Row, 8).value 'підстава для списання
                           price = Cells(DocRow.Row, 7).value 'ціна
-                          Note = Cells(DocRow.Row, 12).value
+                          note = Cells(DocRow.Row, 12).value
                           Note1 = ContentAdd
                           Note2 = Cells(DocRow.Row, 15).value
                           Note3 = Cells(DocRow.Row, 16).value
@@ -460,7 +460,7 @@ Dim tbActual As ListObject
                            ArrDoc(arrRow, 13) = DateDoc
                            ArrDoc(arrRow, 14) = Number
                            ArrDoc(arrRow, 15) = NumberClear
-                           ArrDoc(arrRow, 16) = Note
+                           ArrDoc(arrRow, 16) = note
                            
                            ArrDoc(arrRow, 17) = Executor
                            ArrDoc(arrRow, 18) = ItemNumber
@@ -557,7 +557,7 @@ Dim tbActual As ListObject
                           СategoryThingsTo = Cells(InvRow.Row, 13).value
                           QuantityThings = Cells(InvRow.Row, 6).value 'кількість
                           ItemNumber = Cells(InvRow.Row, 3).value 'номенклатурний номер
-                          Note = Cells(InvRow.Row, 8).value 'примітка
+                          note = Cells(InvRow.Row, 8).value 'примітка
                           price = Cells(InvRow.Row, 9).value 'ціна
                           
                           Note1 = Cells(InvRow.Row, 10).value 'додаткове поле
@@ -583,7 +583,7 @@ Dim tbActual As ListObject
                            ArrDoc(arrRow, 13) = DateDoc
                            ArrDoc(arrRow, 14) = Number
                            ArrDoc(arrRow, 15) = NumberClear
-                           ArrDoc(arrRow, 16) = Note
+                           ArrDoc(arrRow, 16) = note
                            
                            ArrDoc(arrRow, 17) = Executor
                            ArrDoc(arrRow, 18) = ItemNumber
@@ -676,7 +676,7 @@ Dim tbActual As ListObject
                           ItemNumber = Cells(DocRow.Row, 3).value 'номенклатурний номер
 '                          NumberBasis = Cells(DocRow.Row, 8).value 'підстава для списання
                           price = Cells(DocRow.Row, 6).value 'ціна
-                          Note = Cells(DocRow.Row, 10).value
+                          note = Cells(DocRow.Row, 10).value
                           Note1 = ContentAdd
                           Note2 = Cells(DocRow.Row, 13).value
                           Note3 = Cells(DocRow.Row, 14).value
@@ -705,7 +705,7 @@ Dim tbActual As ListObject
                            ArrDoc(arrRow, 13) = DateDoc
                            ArrDoc(arrRow, 14) = Number
                            ArrDoc(arrRow, 15) = NumberClear
-                           ArrDoc(arrRow, 16) = Note
+                           ArrDoc(arrRow, 16) = note
                            
                            ArrDoc(arrRow, 17) = Executor
                            ArrDoc(arrRow, 18) = ItemNumber
@@ -800,7 +800,7 @@ Dim tbActual As ListObject
                           ItemNumber = Cells(DocRow.Row, 3).value 'номенклатурний номер
 '                          NumberBasis = Cells(DocRow.Row, 8).value 'підстава для списання
                           price = Cells(DocRow.Row, 5).value 'ціна
-                          Note = Cells(DocRow.Row, 14).value ' в цьому документі заводський номер
+                          note = Cells(DocRow.Row, 14).value ' в цьому документі заводський номер
                           Note1 = ContentAdd '
                           Note2 = Cells(DocRow.Row, 18).value
                           Note3 = Cells(DocRow.Row, 19).value
@@ -829,7 +829,7 @@ Dim tbActual As ListObject
                            ArrDoc(arrRow, 13) = DateDoc
                            ArrDoc(arrRow, 14) = Number
                            ArrDoc(arrRow, 15) = NumberClear
-                           ArrDoc(arrRow, 16) = Note
+                           ArrDoc(arrRow, 16) = note
                            
                            ArrDoc(arrRow, 17) = Executor
                            ArrDoc(arrRow, 18) = ItemNumber
@@ -924,7 +924,7 @@ Dim tbActual As ListObject
                           ItemNumber = Cells(DocRow.Row, 3).value 'номенклатурний номер
 '                          NumberBasis = Cells(DocRow.Row, 8).value 'підстава для списання
                           price = Cells(DocRow.Row, 6).value 'ціна
-                          Note = Cells(DocRow.Row, 12).value ' в цьому документі заводський номер
+                          note = Cells(DocRow.Row, 12).value ' в цьому документі заводський номер
                           Note1 = ContentAdd
                           Note2 = Cells(DocRow.Row, 14).value
                           Note3 = Cells(DocRow.Row, 15).value
@@ -953,7 +953,7 @@ Dim tbActual As ListObject
                            ArrDoc(arrRow, 13) = DateDoc
                            ArrDoc(arrRow, 14) = Number
                            ArrDoc(arrRow, 15) = NumberClear
-                           ArrDoc(arrRow, 16) = Note
+                           ArrDoc(arrRow, 16) = note
                            
                            ArrDoc(arrRow, 17) = Executor
                            ArrDoc(arrRow, 18) = ItemNumber
@@ -1046,7 +1046,7 @@ Dim tbActual As ListObject
                           ItemNumber = Cells(DocRow.Row, 2).value 'номенклатурний номер
 '                          NumberBasis = Cells(DocRow.Row, 8).value 'підстава для списання
                           price = Cells(DocRow.Row, 5).value 'ціна
-                          Note = Cells(DocRow.Row, 7).value
+                          note = Cells(DocRow.Row, 7).value
                           Note1 = ContentAdd
                           Note2 = Cells(DocRow.Row, 11).value
                           Note3 = Cells(DocRow.Row, 12).value
@@ -1075,7 +1075,7 @@ Dim tbActual As ListObject
                            ArrDoc(arrRow, 13) = DateDoc
                            ArrDoc(arrRow, 14) = Number
                            ArrDoc(arrRow, 15) = NumberClear
-                           ArrDoc(arrRow, 16) = Note
+                           ArrDoc(arrRow, 16) = note
                            
                            ArrDoc(arrRow, 17) = Executor
                            ArrDoc(arrRow, 18) = ItemNumber
@@ -1178,7 +1178,7 @@ Case "payroll440_57"
                                   СategoryThings = Cells(18, cell.Column).value
                                   price = Cells(20, cell.Column).value
                                   СategoryThingsTo = Cells(22, cell.Column).value
-                                  Note = Cells(24, cell.Column).value
+                                  note = Cells(24, cell.Column).value
                                   Note1 = ContentAdd
                                   Note2 = Cells(28, cell.Column).value
                                   Note3 = Cells(30, cell.Column).value
@@ -1237,7 +1237,7 @@ Case "payroll440_57"
                            ArrDoc(arrRow, 13) = DateDoc
                            ArrDoc(arrRow, 14) = Number
                            ArrDoc(arrRow, 15) = NumberClear
-                           ArrDoc(arrRow, 16) = Note
+                           ArrDoc(arrRow, 16) = note
                            
                            ArrDoc(arrRow, 17) = Executor
                            ArrDoc(arrRow, 18) = ItemNumber
@@ -1334,7 +1334,7 @@ Case "WOffLaunch81_19"
                           ItemNumber = Cells(DocRow.Row, 4).value 'номенклатурний номер
 '                          NumberBasis = Cells(DocRow.Row, 8).value 'підстава для списання
                           price = Cells(DocRow.Row, 8).value 'ціна
-                          Note = Cells(DocRow.Row, 3).value
+                          note = Cells(DocRow.Row, 3).value
                           Note1 = ContentAdd
                           Note2 = Cells(DocRow.Row, 11).value
                           Note3 = Cells(DocRow.Row, 12).value
@@ -1363,7 +1363,7 @@ Case "WOffLaunch81_19"
                            ArrDoc(arrRow, 13) = DateDoc
                            ArrDoc(arrRow, 14) = Number
                            ArrDoc(arrRow, 15) = NumberClear
-                           ArrDoc(arrRow, 16) = Note
+                           ArrDoc(arrRow, 16) = note
                            
                            ArrDoc(arrRow, 17) = Executor
                            ArrDoc(arrRow, 18) = ItemNumber
@@ -1465,7 +1465,7 @@ Case "WOffLaunch81_19"
                           QuantityThings = Cells(DocRow.Row, 6).value 'кількість
                           ItemNumber = Cells(DocRow.Row, 3).value 'номенклатурний номер
                           price = Cells(DocRow.Row, 7).value 'ціна
-                          Note = Cells(DocRow.Row, 19).value
+                          note = Cells(DocRow.Row, 19).value
                           Note1 = ContentAdd
                           Note2 = Cells(DocRow.Row, 23).value
                           Note3 = Cells(DocRow.Row, 24).value
@@ -1494,7 +1494,7 @@ Case "WOffLaunch81_19"
                            ArrDoc(arrRow, 13) = DateDoc
                            ArrDoc(arrRow, 14) = Number
                            ArrDoc(arrRow, 15) = NumberClear
-                           ArrDoc(arrRow, 16) = Note
+                           ArrDoc(arrRow, 16) = note
                            
                            ArrDoc(arrRow, 17) = Executor
                            ArrDoc(arrRow, 18) = ItemNumber
@@ -1548,7 +1548,7 @@ Case "WOffLaunch81_19"
                           ItemNumber = Cells(DocRow.Row, 12).value 'номенклатурний номер
 '
                           price = Cells(DocRow.Row, 16).value 'ціна
-                          Note = Cells(DocRow.Row, 20).value
+                          note = Cells(DocRow.Row, 20).value
                           Note1 = ContentAdd
                           Note2 = Cells(DocRow.Row, 25).value
                           Note3 = Cells(DocRow.Row, 26).value
@@ -1577,7 +1577,7 @@ Case "WOffLaunch81_19"
                            ArrDoc(arrRow, 13) = DateDoc
                            ArrDoc(arrRow, 14) = Number
                            ArrDoc(arrRow, 15) = NumberClear
-                           ArrDoc(arrRow, 16) = Note
+                           ArrDoc(arrRow, 16) = note
                            
                            ArrDoc(arrRow, 17) = Executor
                            ArrDoc(arrRow, 18) = ItemNumber
@@ -1675,7 +1675,7 @@ Case "WOffLaunch81_19"
                           QuantityThings = Cells(DocRow.Row, 6).value 'кількість
                           ItemNumber = Cells(DocRow.Row, 3).value 'номенклатурний номер
                           price = Cells(DocRow.Row, 7).value 'ціна
-                          Note = Cells(DocRow.Row, 19).value
+                          note = Cells(DocRow.Row, 19).value
                           Note1 = ContentAdd
                           Note2 = Cells(DocRow.Row, 23).value
                           Note3 = Cells(DocRow.Row, 24).value
@@ -1704,7 +1704,7 @@ Case "WOffLaunch81_19"
                            ArrDoc(arrRow, 13) = DateDoc
                            ArrDoc(arrRow, 14) = Number
                            ArrDoc(arrRow, 15) = NumberClear
-                           ArrDoc(arrRow, 16) = Note
+                           ArrDoc(arrRow, 16) = note
                            
                            ArrDoc(arrRow, 17) = Executor
                            ArrDoc(arrRow, 18) = ItemNumber
@@ -1758,7 +1758,7 @@ Case "WOffLaunch81_19"
                           ItemNumber = Cells(DocRow.Row, 12).value 'номенклатурний номер
 '
                           price = Cells(DocRow.Row, 16).value 'ціна
-                          Note = Cells(DocRow.Row, 20).value
+                          note = Cells(DocRow.Row, 20).value
                           Note1 = ContentAdd
                           Note2 = Cells(DocRow.Row, 25).value
                           Note3 = Cells(DocRow.Row, 26).value
@@ -1787,7 +1787,7 @@ Case "WOffLaunch81_19"
                            ArrDoc(arrRow, 13) = DateDoc
                            ArrDoc(arrRow, 14) = Number
                            ArrDoc(arrRow, 15) = NumberClear
-                           ArrDoc(arrRow, 16) = Note
+                           ArrDoc(arrRow, 16) = note
                            
                            ArrDoc(arrRow, 17) = Executor
                            ArrDoc(arrRow, 18) = ItemNumber
@@ -1898,7 +1898,7 @@ Case "WOffLaunch81_19"
                           QuantityThings = Cells(DocRow.Row, 6).value 'кількість
                           
                           price = Cells(DocRow.Row, 7).value 'ціна
-                          Note = Cells(DocRow.Row, 10).value
+                          note = Cells(DocRow.Row, 10).value
                           Note1 = ContentAdd
                           Note2 = Cells(DocRow.Row, 19).value
                           Note3 = Cells(DocRow.Row, 20).value
@@ -1926,7 +1926,7 @@ Case "WOffLaunch81_19"
                            ArrDoc(arrRow, 13) = DateDoc
                            ArrDoc(arrRow, 14) = Number
                            ArrDoc(arrRow, 15) = NumberClear
-                           ArrDoc(arrRow, 16) = Note
+                           ArrDoc(arrRow, 16) = note
                            
                            ArrDoc(arrRow, 17) = Executor
                            ArrDoc(arrRow, 18) = ItemNumber
@@ -1976,7 +1976,7 @@ Case "WOffLaunch81_19"
                           QuantityThings = Cells(DocRow.Row, 12).value 'кількість
                           
                           price = Cells(DocRow.Row, 13).value 'ціна
-                          Note = Cells(DocRow.Row, 16).value
+                          note = Cells(DocRow.Row, 16).value
                           Note1 = ContentAdd
                           Note2 = Cells(DocRow.Row, 22).value
                           Note3 = Cells(DocRow.Row, 23).value
@@ -2004,7 +2004,7 @@ Case "WOffLaunch81_19"
                            ArrDoc(arrRow, 13) = DateDoc
                            ArrDoc(arrRow, 14) = Number
                            ArrDoc(arrRow, 15) = NumberClear
-                           ArrDoc(arrRow, 16) = Note
+                           ArrDoc(arrRow, 16) = note
                            
                            ArrDoc(arrRow, 17) = Executor
                            ArrDoc(arrRow, 18) = ItemNumber
@@ -2131,7 +2131,7 @@ On Error GoTo 0
 '                          ItemNumber = Cells(DocRow.Row, 4).value 'номенклатурний номер
 '                          NumberBasis = Cells(DocRow.Row, 8).value 'підстава для списання
 '                          Price = Cells(DocRow.Row, 8).value 'ціна
-                          Note = Cells(DocRow.Row, 5).value
+                          note = Cells(DocRow.Row, 5).value
 '                          Note1 = ContentAdd
 '                          Note2 = Cells(DocRow.Row, 11).value
 '                          Note3 = Cells(DocRow.Row, 12).value
@@ -2160,7 +2160,7 @@ On Error GoTo 0
                            ArrDoc(arrRow, 9) = DateDoc
                            ArrDoc(arrRow, 8) = Number
                            ArrDoc(arrRow, 16) = signerRequest
-                           ArrDoc(arrRow, 17) = Note
+                           ArrDoc(arrRow, 17) = note
                            
                            ArrDoc(arrRow, 12) = Executor
 '                           ArrDoc(arrRow, 18) = ItemNumber

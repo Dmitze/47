@@ -80,7 +80,7 @@ If tempPoolOThings Is Nothing Then Exit Sub
             Dim price As Double
             Dim Service As String
             Dim QuantityRest As Double
-            Dim Note As String
+            Dim note As String
             
 '            Dim Place As String
             Dim CategoryFrom As String
@@ -93,7 +93,7 @@ If tempPoolOThings Is Nothing Then Exit Sub
             Nomenclature = rngWithName.Offset(, -6).value
             unit = rngWithName.Offset(, -7).value
 '            category = rngWithName.Offset(, -10).value
-            Note = rngWithName.Offset(, -9).value
+            note = rngWithName.Offset(, -9).value
             price = rngWithName.Offset(, -11).value
             QuantityRest = rngWithName.Offset(, -10).value
 '            Place = rngWithName.Offset(, -3).value
@@ -128,7 +128,7 @@ NextIteration:
 '
 '            CategoryTo = InputBox("Категорія отримувача: ", NameOfThings, rngWithName.Offset(, -8).value)
 '            VAT = InputBox("ПДВ (за наявності): ", NameOfThings, 0)
-            Note = InputBox("Примітка", NameOfThings, tbRequest.ListColumns(5).DataBodyRange.Cells(tbRequest.ListRows.count, 1).value)
+            note = InputBox("Примітка", NameOfThings, tbRequest.ListColumns(5).DataBodyRange.Cells(tbRequest.ListRows.count, 1).value)
             Service = InputBox("Служба забезпечення", NameOfThings, tbRequest.ListColumns(6).DataBodyRange.Cells(tbRequest.ListRows.count, 1).value)
 '            Note3 = InputBox("Додаткове поле 3", NameOfThings, rngWithName.Offset(, -3).value)
             
@@ -154,7 +154,7 @@ NextIteration:
 '                    .Cells(1, 5) = Category
 '                    .Cells(1, 7) = Price
                     .Cells(1, 4) = CDbl(quantity)
-                    .Cells(1, 5) = Note
+                    .Cells(1, 5) = note
 '                    .Cells(1, 18) = CategoryTo
                     
                     .Cells(1, 6) = Service
@@ -395,7 +395,7 @@ Dim quantity As Double
 
 Dim CategoryFrom As String
 Dim CategoryTo As String
-Dim Note As String
+Dim note As String
 Dim Note1 As String
 Dim Note2 As String
 Dim Note3 As String
@@ -541,7 +541,7 @@ Dim listOfThings As String
             
             
 '            Price = rw.Cells(1, colPrice)
-            Note = rw.Cells(1, colNote)
+            note = rw.Cells(1, colNote)
             
             If colNote2 = 0 Then
             Else

@@ -1,48 +1,32 @@
 Attribute VB_Name = "Reiduse2"
 Option Explicit
 
-'==============================================================
-' Допоміжні функції
-'==============================================================
-Private Function SafeNum(ByVal v As Variant) As Double
-    If IsError(v) Then Exit Function
-    If IsNumeric(v) Then SafeNum = CDbl(v)
-End Function
-
-Private Function SafeStr(ByVal v As Variant) As String
-    If IsError(v) Then Exit Function
-    If IsNull(v) Then Exit Function
-    SafeStr = CStr(v)
-End Function
-
-'==============================================================
-' Основна процедура: Залишки по підрозділах 2.0
-'==============================================================
 Sub UpdateResiduseDetailedAll()
     Dim wb As Workbook
     Dim wsData As Worksheet, wsOutput As Worksheet
     Dim tbAllData As ListObject
-    Dim dictUnits As Object, d As Object
+    Dim dictInternal As Object, dictItemStat As Object, dictSkladMeta As Object
+    Dim dictUnitStat As Object, dictUnitMeta As Object, d As Object
     Dim data As Variant
-    Dim dataCount As Long, i As Long, k As Long, n As Long
+    Dim dataCount As Long, i As Long, k As Long, n As Long, totalSlots As Long
     Dim unitKey As Variant, allKeys As Variant
-    Dim parts() As String
+    Dim parts() As String, meta As Variant, st As Variant, uStat As Variant
     Dim out() As Variant
-    Dim estimatedMinutes As Double
-    Dim confirm As VbMsgBoxResult
     Dim lastRowRes As Long
+    Dim pct As Single
 
-    ' індекси колонок
-    Dim cFrom As Long, cTo As Long, cIn As Long, cOut As Long
-    Dim cCode As Long, cName As Long, cPrice As Long, cUnit As Long
-    Dim cCat As Long, cCat3 As Long, cNote As Long, c11 As Long, c12 As Long
-    Dim cOpType As Long
+    Dim colFrom As Long, colTo As Long, colIn As Long, colOut As Long
+    Dim colDocType As Long, colOp As Long
+    Dim colCode As Long, colName As Long, colPrice As Long, colUnit As Long
+    Dim colCat As Long, colCat3 As Long, colNote As Long, col11 As Long, col12 As Long
 
-    ' змінні для рядка
-    Dim fromVal As String, toVal As String, cat As String
-    Dim prefix As String, suffix As String, key As String
-    Dim vIn As Double, vOut As Double, v As Double
-    Dim opType As String, movQty As Double
+    Dim uFrom As String, uTo As String, docType As String, opType As String
+    Dim skladName As String
+    Dim catFrom As String, catTo As String
+    Dim itemCode As String, itemName As String, itemPrice As String, itemUnit As String
+    Dim itemNote As String, item11 As String, item12 As String
+    Dim key As String, metaKey As String
+    Dim vIn As Double, vOut As Double, qty As Double, v As Double
 
     Set wb = ThisWorkbook
     Set wsData = wb.Worksheets("База")
@@ -50,161 +34,208 @@ Sub UpdateResiduseDetailedAll()
     Set tbAllData = wsData.ListObjects("AllData")
 
     If tbAllData.DataBodyRange Is Nothing Then
-        MsgBox "У таблиці AllData немає даних.", vbExclamation
+        MsgBox "У таблиці AllData немає даних.", vbExclamation, "Залишки по підрозділах2"
         Exit Sub
     End If
 
     dataCount = tbAllData.ListRows.count
-
-    '--- ПРОГНОЗ ЧАСУ ---
-    estimatedMinutes = dataCount * 0.035 / 60
-    If estimatedMinutes < 1 Then
-        confirm = MsgBox("Оновлення залишків займе: до 1 хвилини." & vbCrLf & _
-                         "Бажаєте продовжити?", vbYesNo + vbQuestion)
-    ElseIf estimatedMinutes > 60 Then
-        confirm = MsgBox("Оновлення залишків займе: більше години." & vbCrLf & _
-                         "Бажаєте продовжити?", vbYesNo + vbQuestion)
-    Else
-        confirm = MsgBox("Оновлення залишків займе: приблизно " & _
-                         WorksheetFunction.RoundUp(estimatedMinutes, 0) & " хвилин(и)." & vbCrLf & _
-                         "Бажаєте продовжити?", vbYesNo + vbQuestion)
-    End If
-    If confirm = vbNo Then Exit Sub
 
     On Error GoTo ErrHandler
     Application.ScreenUpdating = False
     Application.EnableEvents = False
     Application.Calculation = xlCalculationManual
 
-    '--- Індекси колонок ---
     With tbAllData
-        cFrom = .ListColumns("Звідки").Index
-        cTo = .ListColumns("Куди").Index
-        cIn = .ListColumns("Надійшло").Index
-        cOut = .ListColumns("Вибуло").Index
-        cCode = .ListColumns("Код номенклатури").Index
-        cName = .ListColumns("Найменування").Index
-        cPrice = .ListColumns("Ціна").Index
-        cUnit = .ListColumns("Одиниця виміру").Index
-        cCat = .ListColumns("Категорія").Index
-        cCat3 = .ListColumns("Запасне поле3").Index
-        cNote = .ListColumns("Примітка").Index
-        c11 = .ListColumns("Поле 11").Index
-        c12 = .ListColumns("Поле 12").Index
-        cOpType = .ListColumns("Запасне поле2").Index
+        colFrom = .ListColumns("Звідки").Index
+        colTo = .ListColumns("Куди").Index
+        colIn = .ListColumns("Надійшло").Index
+        colOut = .ListColumns("Вибуло").Index
+        colDocType = .ListColumns("Тип документа").Index
+        colOp = .ListColumns("Запасне поле2").Index
+        colCode = .ListColumns("Код номенклатури").Index
+        colName = .ListColumns("Найменування").Index
+        colPrice = .ListColumns("Ціна").Index
+        colUnit = .ListColumns("Одиниця виміру").Index
+        colCat = .ListColumns("Категорія").Index
+        colCat3 = .ListColumns("Запасне поле3").Index
+        colNote = .ListColumns("Примітка").Index
+        col11 = .ListColumns("Поле 11").Index
+        col12 = .ListColumns("Поле 12").Index
     End With
 
-    ' Читаємо всю базу в масив
-    data = tbAllData.DataBodyRange.value
+    data = tbAllData.DataBodyRange.Value2
+    skladName = "Склад"
 
-    Set dictUnits = CreateObject("Scripting.Dictionary")
+    ' Прохід 1: внутрішні підрозділи
+    Set dictInternal = CreateObject("Scripting.Dictionary")
+    dictInternal.CompareMode = vbTextCompare
 
-    '--- Один прохід по базі з урахуванням типу операції ---
     For i = 1 To dataCount
-        fromVal = SafeStr(data(i, cFrom))
-        toVal = SafeStr(data(i, cTo))
-        opType = LCase(Trim(SafeStr(data(i, cOpType))))
-        vIn = SafeNum(data(i, cIn))
-        vOut = SafeNum(data(i, cOut))
+        uFrom = R2Clean(data(i, colFrom))
+        uTo = R2Clean(data(i, colTo))
+        vOut = R2SafeNum(data(i, colOut))
 
-        prefix = SafeStr(data(i, cCode)) & "||" & _
-                 SafeStr(data(i, cName)) & "||" & _
-                 SafeStr(data(i, cPrice)) & "||" & _
-                 SafeStr(data(i, cUnit)) & "||"
-        suffix = "||" & SafeStr(data(i, cNote)) & "||" & _
-                 SafeStr(data(i, c11)) & "||" & _
-                 SafeStr(data(i, c12))
-
-        Select Case opType
-            Case "надходження"
-                ' Впливає ТІЛЬКИ на отримувача (Куди)
-                If toVal <> "" And vIn <> 0 Then
-                    cat = SafeStr(data(i, cCat3))
-                    If Len(cat) = 0 Then cat = SafeStr(data(i, cCat))
-                    key = prefix & cat & suffix
-                    If Not dictUnits.exists(toVal) Then dictUnits.Add toVal, CreateObject("Scripting.Dictionary")
-                    Set d = dictUnits(toVal)
-                    If Not d.exists(key) Then d.Add key, 0#
-                    d(key) = d(key) + vIn
-                End If
-
-            Case "вибуття"
-                ' Впливає ТІЛЬКИ на відправника (Звідки)
-                If fromVal <> "" And vOut <> 0 Then
-                    cat = SafeStr(data(i, cCat))
-                    key = prefix & cat & suffix
-                    If Not dictUnits.exists(fromVal) Then dictUnits.Add fromVal, CreateObject("Scripting.Dictionary")
-                    Set d = dictUnits(fromVal)
-                    If Not d.exists(key) Then d.Add key, 0#
-                    d(key) = d(key) - vOut
-                End If
-
-            Case "внутрішнє переміщення"
-                ' Кількість береться з Вибуло (або Надійшло як резерв)
-                movQty = vOut
-                If movQty = 0 Then movQty = vIn
-
-                If movQty <> 0 Then
-                    ' Додаємо отримувачу (Куди)
-                    If toVal <> "" Then
-                        cat = SafeStr(data(i, cCat3))
-                        If Len(cat) = 0 Then cat = SafeStr(data(i, cCat))
-                        key = prefix & cat & suffix
-                        If Not dictUnits.exists(toVal) Then dictUnits.Add toVal, CreateObject("Scripting.Dictionary")
-                        Set d = dictUnits(toVal)
-                        If Not d.exists(key) Then d.Add key, 0#
-                        d(key) = d(key) + movQty
-                    End If
-
-                    ' Віднімаємо у відправника (Звідки)
-                    If fromVal <> "" Then
-                        cat = SafeStr(data(i, cCat))
-                        key = prefix & cat & suffix
-                        If Not dictUnits.exists(fromVal) Then dictUnits.Add fromVal, CreateObject("Scripting.Dictionary")
-                        Set d = dictUnits(fromVal)
-                        If Not d.exists(key) Then d.Add key, 0#
-                        d(key) = d(key) - movQty
-                    End If
-                End If
-        End Select
-
-        If i Mod 500 = 0 Then
-            Call ProgressBar.Progress(i / dataCount * 90)
+        If R2IsSklad(uFrom) Then
+            If skladName = "Склад" And Len(uFrom) > 0 Then skladName = uFrom
+            If vOut > 0 And Len(uTo) > 0 And Not R2IsSklad(uTo) And Not R2IsWriteOff(uTo) Then
+                dictInternal(uTo) = True
+            End If
+        ElseIf R2IsWriteOff(uTo) And vOut > 0 And Len(uFrom) > 0 Then
+            If Not R2IsSklad(uFrom) Then dictInternal(uFrom) = True
         End If
     Next i
 
-    '--- Формуємо масив виводу ---
-    ReDim out(1 To 2 * dataCount + 10, 1 To 14)
-    n = 0
+    ' Прохід 2: агрегація за статусами (Common.gs / Config.gs)
+    Set dictItemStat = CreateObject("Scripting.Dictionary")
+    dictItemStat.CompareMode = vbTextCompare
+    Set dictSkladMeta = CreateObject("Scripting.Dictionary")
+    dictSkladMeta.CompareMode = vbTextCompare
+    Set dictUnitStat = CreateObject("Scripting.Dictionary")
+    dictUnitStat.CompareMode = vbTextCompare
+    Set dictUnitMeta = CreateObject("Scripting.Dictionary")
+    dictUnitMeta.CompareMode = vbTextCompare
 
-    For Each unitKey In dictUnits.Keys
-        Set d = dictUnits(unitKey)
-        allKeys = d.Keys
-        For k = 0 To d.count - 1
-            v = d(allKeys(k))
-            If Round(v, 6) <> 0 Then
-                parts = Split(allKeys(k), "||")
-                n = n + 1
-                out(n, 1) = n
-                out(n, 2) = parts(1)
-                out(n, 3) = SafeNum(parts(2))
-                out(n, 4) = v
-                out(n, 5) = parts(5)
-                out(n, 6) = parts(4)
-                out(n, 7) = parts(3)
-                out(n, 8) = parts(0)
-                out(n, 10) = parts(6)
-                out(n, 11) = parts(7)
-                out(n, 12) = CStr(unitKey)
-                out(n, 13) = SafeNum(parts(2)) * v
-                out(n, 14) = parts(1) & ", ц. " & parts(2) & ", зал: " & _
-                             v & " " & parts(3) & " " & unitKey & ", пр " & parts(5) & _
-                             ", кат " & parts(4) & ", к.н " & parts(0)
+    For i = 1 To dataCount
+        itemName = R2Clean(data(i, colName))
+        If Len(itemName) > 0 Then
+            uFrom = R2Clean(data(i, colFrom))
+            uTo = R2Clean(data(i, colTo))
+            vIn = R2SafeNum(data(i, colIn))
+            vOut = R2SafeNum(data(i, colOut))
+            docType = LCase$(R2Clean(data(i, colDocType)))
+            opType = LCase$(R2Clean(data(i, colOp)))
+
+            itemCode = R2Clean(data(i, colCode))
+            itemPrice = CStr(R2SafeNum(data(i, colPrice)))
+            itemUnit = R2Clean(data(i, colUnit))
+            itemNote = R2Clean(data(i, colNote))
+            item11 = R2Clean(data(i, col11))
+            item12 = R2Clean(data(i, col12))
+
+            catFrom = R2Clean(data(i, colCat))
+            catTo = R2Clean(data(i, colCat3))
+            If Len(catTo) = 0 Then catTo = catFrom
+
+            ' Ключ БЕЗ категорії та примітки
+            key = itemCode & "||" & itemName & "||" & itemPrice & "||" & itemUnit
+
+            If R2IsWriteOff(uTo) Then
+                ' Статус "Знищено": списується з підрозділу, на Склад НЕ впливає
+                If vOut > 0 Then qty = vOut Else qty = vIn
+                If qty > 0 And Len(uFrom) > 0 And Not R2IsSklad(uFrom) Then
+                    R2AddUnitStat dictUnitStat, dictUnitMeta, uFrom, key, 2, qty, catFrom, itemNote, item11, item12, False
+                End If
+
+            ElseIf R2IsSklad(uFrom) And Not R2IsSklad(uTo) Then
+                ' Статус "Видано"
+                If vOut > 0 Then qty = vOut Else qty = vIn
+                If qty > 0 Then
+                    R2AddItemStat dictItemStat, dictSkladMeta, key, 1, qty, catFrom, itemNote, item11, item12, False
+                    If Len(uTo) > 0 Then
+                        R2AddUnitStat dictUnitStat, dictUnitMeta, uTo, key, 0, qty, catTo, itemNote, item11, item12, True
+                    End If
+                End If
+
+            ElseIf R2IsSklad(uTo) And Not R2IsSklad(uFrom) Then
+                ' Статус "Повернено" або "Отримано"
+                If vIn > 0 Then qty = vIn Else qty = vOut
+                If qty > 0 Then
+                    If R2IsReturnToSklad(uFrom, docType, opType, dictInternal) Then
+                        R2AddItemStat dictItemStat, dictSkladMeta, key, 2, qty, catTo, itemNote, item11, item12, True
+                        R2AddUnitStat dictUnitStat, dictUnitMeta, uFrom, key, 1, qty, catFrom, itemNote, item11, item12, False
+                    Else
+                        R2AddItemStat dictItemStat, dictSkladMeta, key, 0, qty, catTo, itemNote, item11, item12, True
+                    End If
+                End If
+
+            ElseIf Len(uFrom) > 0 And Len(uTo) > 0 And StrComp(uFrom, uTo, vbTextCompare) <> 0 Then
+                ' Передача між двома підрозділами
+                If vOut > 0 Then qty = vOut Else qty = vIn
+                If qty > 0 Then
+                    R2AddUnitStat dictUnitStat, dictUnitMeta, uFrom, key, 1, qty, catFrom, itemNote, item11, item12, False
+                    R2AddUnitStat dictUnitStat, dictUnitMeta, uTo, key, 0, qty, catTo, itemNote, item11, item12, True
+                End If
             End If
-        Next k
+        End If
+
+        If i Mod 500 = 0 Then
+            pct = CSng(i / dataCount * 90)
+            Call ProgressBar.Progress(pct)
+        End If
+    Next i
+
+    ' Точний розмір буфера виводу
+    totalSlots = dictItemStat.count + 1
+    For Each unitKey In dictUnitStat.Keys
+        Set d = dictUnitStat(unitKey)
+        totalSlots = totalSlots + d.count
     Next unitKey
 
-    '--- Запис на аркуш ---
+    ReDim out(1 To totalSlots, 1 To 14)
+    n = 0
+
+    ' 1) Залишки на Складі: (Отримано + Повернено) - Видано > 0
+    allKeys = dictItemStat.Keys
+    For k = 0 To dictItemStat.count - 1
+        st = dictItemStat(allKeys(k))
+        v = Round(CDbl(st(0)) + CDbl(st(2)) - CDbl(st(1)), 6)
+        If v > 0 Then
+            parts = Split(allKeys(k), "||")
+            meta = dictSkladMeta(allKeys(k))
+            n = n + 1
+            out(n, 1) = n
+            out(n, 2) = parts(1)
+            out(n, 3) = R2SafeNum(parts(2))
+            out(n, 4) = v
+            out(n, 5) = meta(1)
+            out(n, 6) = meta(0)
+            out(n, 7) = parts(3)
+            out(n, 8) = parts(0)
+            out(n, 10) = meta(2)
+            out(n, 11) = meta(3)
+            out(n, 12) = skladName
+            out(n, 13) = R2SafeNum(parts(2)) * v
+            out(n, 14) = parts(1) & ", ц. " & parts(2) & ", зал: " & _
+                         v & " " & parts(3) & " " & skladName & ", пр " & meta(1) & _
+                         ", кат " & meta(0) & ", к.н " & parts(0)
+        End If
+    Next k
+
+    ' 2) Залишки по підрозділах: max(0, Видано - Повернено - Знищено) > 0
+    For Each unitKey In dictUnitStat.Keys
+        If Not R2IsWriteOff(CStr(unitKey)) And Not R2IsSklad(CStr(unitKey)) Then
+            Set d = dictUnitStat(unitKey)
+            allKeys = d.Keys
+            For k = 0 To d.count - 1
+                uStat = d(allKeys(k))
+                v = Round(CDbl(uStat(0)) - CDbl(uStat(1)) - CDbl(uStat(2)), 6)
+                If v > 0 Then
+                    parts = Split(allKeys(k), "||")
+                    metaKey = CStr(unitKey) & "||" & CStr(allKeys(k))
+                    meta = dictUnitMeta(metaKey)
+
+                    n = n + 1
+                    out(n, 1) = n
+                    out(n, 2) = parts(1)
+                    out(n, 3) = R2SafeNum(parts(2))
+                    out(n, 4) = v
+                    out(n, 5) = meta(1)
+                    out(n, 6) = meta(0)
+                    out(n, 7) = parts(3)
+                    out(n, 8) = parts(0)
+                    out(n, 10) = meta(2)
+                    out(n, 11) = meta(3)
+                    out(n, 12) = CStr(unitKey)
+                    out(n, 13) = R2SafeNum(parts(2)) * v
+                    out(n, 14) = parts(1) & ", ц. " & parts(2) & ", зал: " & _
+                                 v & " " & parts(3) & " " & unitKey & ", пр " & meta(1) & _
+                                 ", кат " & meta(0) & ", к.н " & parts(0)
+                End If
+            Next k
+        End If
+    Next unitKey
+
+    If wsOutput.AutoFilterMode Then wsOutput.AutoFilterMode = False
     wsOutput.Cells.ClearContents
 
     With wsOutput
@@ -225,39 +256,119 @@ Sub UpdateResiduseDetailedAll()
 
     If n > 0 Then
         wsOutput.Range("A3").Resize(n, 14).value = out
+        lastRowRes = 2 + n
+    Else
+        lastRowRes = 3
     End If
 
-    '--- Фільтри ---
-    If wsOutput.AutoFilterMode Then wsOutput.AutoFilterMode = False
-    wsOutput.Range("A2").CurrentRegion.AutoFilter
-
-    '--- Підсумок ---
-    lastRowRes = wsOutput.Cells.Find(What:="*", _
-                    SearchOrder:=xlByRows, _
-                    SearchDirection:=xlPrevious).Row
+    wsOutput.Range("A2:M" & lastRowRes).AutoFilter
 
     On Error Resume Next
     wsOutput.Range("RngSumRes").Formula = "=SUBTOTAL(9,M3:M" & lastRowRes & ")"
     wsOutput.Range("RngTotalRes").value = "Всього:"
-    If Err.Number <> 0 Then
-        Err.Clear
-    End If
+    Err.Clear
     On Error GoTo ErrHandler
 
-    Call ProgressBar.Progress(100)
+    pct = 100
+    Call ProgressBar.Progress(pct)
 
 CleanExit:
     Application.Calculation = xlCalculationAutomatic
     Application.EnableEvents = True
     Application.ScreenUpdating = True
-    If Err.Number = 0 Then MsgBox "Оновлення завершено!"
+    MsgBox "Оновлення залишків завершено! Позицій: " & n, vbInformation, "Залишки по підрозділах2"
     Exit Sub
 
 ErrHandler:
-    Dim msg As String
-    msg = "Помилка " & Err.Number & ": " & Err.Description
     Application.Calculation = xlCalculationAutomatic
     Application.EnableEvents = True
     Application.ScreenUpdating = True
-    MsgBox msg, vbCritical, "UpdateResiduseDetailedAll"
+    MsgBox "Помилка " & Err.Number & ": " & Err.Description, vbCritical, "UpdateResiduseDetailedAll"
 End Sub
+
+Private Sub R2AddItemStat(ByRef dict As Object, ByRef dictMeta As Object, _
+                          ByVal key As String, ByVal idx As Long, ByVal qty As Double, _
+                          ByVal cat As String, ByVal note As String, ByVal p11 As String, ByVal p12 As String, _
+                          ByVal preferOverwrite As Boolean)
+    Dim a As Variant
+    If Not dict.exists(key) Then
+        dict.Add key, Array(0#, 0#, 0#)
+        dictMeta.Add key, Array(cat, note, p11, p12)
+    ElseIf preferOverwrite Then
+        dictMeta(key) = Array(cat, note, p11, p12)
+    End If
+    a = dict(key)
+    a(idx) = CDbl(a(idx)) + qty
+    dict(key) = a
+End Sub
+
+Private Sub R2AddUnitStat(ByRef dictUnits As Object, ByRef dictMeta As Object, _
+                          ByVal unitName As String, ByVal key As String, ByVal idx As Long, ByVal qty As Double, _
+                          ByVal cat As String, ByVal note As String, ByVal p11 As String, ByVal p12 As String, _
+                          ByVal preferOverwrite As Boolean)
+    Dim d As Object
+    Dim a As Variant
+    Dim metaKey As String
+    If Not dictUnits.exists(unitName) Then
+        Set d = CreateObject("Scripting.Dictionary")
+        d.CompareMode = vbTextCompare
+        dictUnits.Add unitName, d
+    Else
+        Set d = dictUnits(unitName)
+    End If
+    If Not d.exists(key) Then d.Add key, Array(0#, 0#, 0#)
+    a = d(key)
+    a(idx) = CDbl(a(idx)) + qty
+    d(key) = a
+
+    metaKey = unitName & "||" & key
+    If Not dictMeta.exists(metaKey) Or preferOverwrite Then
+        dictMeta(metaKey) = Array(cat, note, p11, p12)
+    End If
+End Sub
+
+Private Function R2IsSklad(ByVal u As String) As Boolean
+    R2IsSklad = (Left$(LCase$(Trim$(u)), 5) = "склад")
+End Function
+
+Private Function R2IsWriteOff(ByVal u As String) As Boolean
+    Dim t As String
+    t = LCase$(Trim$(u))
+    R2IsWriteOff = (Len(t) = 0 Or InStr(1, t, "списан", vbTextCompare) > 0 Or InStr(1, t, "знищен", vbTextCompare) > 0)
+End Function
+
+Private Function R2IsReturnToSklad(ByVal uFrom As String, ByVal docType As String, ByVal opType As String, ByVal dictInternal As Object) As Boolean
+    If Len(uFrom) = 0 Then Exit Function
+    If R2IsSklad(uFrom) Then Exit Function
+    If StrComp(uFrom, "А4219", vbTextCompare) = 0 Then Exit Function
+    If InStr(1, docType, "акт приймання-передач", vbTextCompare) > 0 Then Exit Function
+    If dictInternal.exists(uFrom) Or opType = "внутрішнє переміщення" Then
+        R2IsReturnToSklad = True
+    End If
+End Function
+
+Private Function R2Clean(ByVal v As Variant) As String
+    Dim s As String
+    If IsError(v) Or IsNull(v) Or IsEmpty(v) Then Exit Function
+    s = Trim$(Replace(CStr(v), ChrW(160), " "))
+    Do While InStr(s, "  ") > 0
+        s = Replace(s, "  ", " ")
+    Loop
+    R2Clean = s
+End Function
+
+Private Function R2SafeNum(ByVal v As Variant) As Double
+    Dim s As String, decSep As String
+    If IsError(v) Or IsNull(v) Or IsEmpty(v) Then Exit Function
+    Select Case VarType(v)
+        Case vbDouble, vbSingle, vbInteger, vbLong, vbCurrency, vbDecimal, vbByte
+            R2SafeNum = CDbl(v)
+            Exit Function
+    End Select
+    s = Trim$(Replace(Replace(CStr(v), ChrW(160), ""), " ", ""))
+    If Len(s) = 0 Then Exit Function
+    decSep = Application.DecimalSeparator
+    s = Replace(Replace(s, ".", decSep), ",", decSep)
+    If IsNumeric(s) Then R2SafeNum = CDbl(s)
+End Function
+

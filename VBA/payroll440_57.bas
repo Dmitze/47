@@ -107,7 +107,7 @@ answerYes:
             Nomenclature = rngWithName.Offset(, -6).value
             unit = rngWithName.Offset(, -7).value
 '            category = rngWithName.Offset(, -10).value
-            Note = rngWithName.Offset(, -9).value
+            note = rngWithName.Offset(, -9).value
             price = rngWithName.Offset(, -11).value
             QuantityRest = rngWithName.Offset(, -10).value
 '            Place = rngWithName.Offset(, -3).value
@@ -134,7 +134,7 @@ answerYes:
                 .Cells(18, assetCol).value = category
                 .Cells(20, assetCol).value = price
                 .Cells(22, assetCol).value = CategoryTo
-                .Cells(24, assetCol).value = Note
+                .Cells(24, assetCol).value = note
 '                .Cells(26, assetCol).value = Note1
                 .Cells(28, assetCol).value = Note2
                 .Cells(30, assetCol).value = Note3

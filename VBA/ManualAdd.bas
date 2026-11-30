@@ -42,7 +42,7 @@ Dim tbAllData As ListObject
             Dim СategoryThings As String '+
             Dim СategoryThingsTo As String
             Dim ItemNumber As String '+
-            Dim Note As String '+
+            Dim note As String '+
             Dim price As Double '+
             
             Dim Field10 '+
@@ -141,7 +141,7 @@ If txtPrice <> "" Then
 End If
 
 
-Note = InputBox("Примітка: " & NameThings, "Примітка")
+note = InputBox("Примітка: " & NameThings, "Примітка")
 
 Field10 = InputBox("Поле 10 (додаткова інформація, яку ви бажаєте додати про майно) для " & NameThings, "Поле 10")
 Field11 = InputBox("Поле 11 (додаткова інформація, яку ви бажаєте додати про майно) для " & NameThings, "Поле 11")
@@ -179,7 +179,7 @@ wsAllData.Activate 'активуємо лист з базою
                            ArrInv(arrRow, 13) = DateInv
                            ArrInv(arrRow, 14) = NumberInv
                            ArrInv(arrRow, 15) = NumberInvClear
-                           ArrInv(arrRow, 16) = Note
+                           ArrInv(arrRow, 16) = note
                            
                            ArrInv(arrRow, 17) = Executor
                            ArrInv(arrRow, 18) = ItemNumber
@@ -254,7 +254,7 @@ Dim WhatIsNext
 WhatIsNext = MsgBox("Позиція згідно " & vbNewLine & typeDoc & " №" & NumberInv & " від " & DateInv & _
 vbNewLine & NameThings & vbNewLine & _
 "номенклатурний номер: " & ItemNumber & vbNewLine & "Одиниця виміру: " & MensureThings & vbNewLine & "Кількість:" & _
-QuantityThings & vbNewLine & "Ціна: " & price & vbNewLine & "Примітка" & Note _
+QuantityThings & vbNewLine & "Ціна: " & price & vbNewLine & "Примітка" & note _
 & vbNewLine & "рознесена. Перейти до наступної позиції?", vbYesNo, "Рознести наступну позицію?")
 
 If WhatIsNext = 6 Then

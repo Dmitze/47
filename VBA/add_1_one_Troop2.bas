@@ -2336,7 +2336,7 @@ Private Function Add1_CreateNewButton( _
     Add1_SetGeneratedButtonCaption shp, captionText
 
     shp.OnAction = macroName
-    shp.Placement = xlFreeFloating
+    shp.placement = xlFreeFloating
 
     Set Add1_CreateNewButton = shp
 
@@ -2355,7 +2355,7 @@ Private Sub Add1_ConfigureGeneratedButton( _
     Add1_SetGeneratedButtonCaption shp, captionText
 
     shp.OnAction = macroName
-    shp.Placement = xlFreeFloating
+    shp.placement = xlFreeFloating
 
 End Sub
 

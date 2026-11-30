@@ -85,7 +85,7 @@ If tempPoolOThings Is Nothing Then Exit Sub
             Nomenclature = rngWithName.Offset(, -6).value
             unit = rngWithName.Offset(, -7).value
 '            category = rngWithName.Offset(, -10).value
-            Note = rngWithName.Offset(, -9).value
+            note = rngWithName.Offset(, -9).value
             price = rngWithName.Offset(, -11).value
             QuantityRest = rngWithName.Offset(, -10).value
 '            Place = rngWithName.Offset(, -3).value
@@ -112,8 +112,8 @@ If tempPoolOThings Is Nothing Then Exit Sub
                     .Cells(1, 7) = price
                     .Cells(1, 9) = VAT
                     
-                    .Cells(1, 12) = Note
-                    .Cells(1, 13) = Note
+                    .Cells(1, 12) = note
+                    .Cells(1, 13) = note
 '                    .Cells(1, 8) = Basis
                     .Cells(1, 10) = category
                     .Cells(1, 11) = CategoryTo
@@ -132,8 +132,8 @@ If tempPoolOThings Is Nothing Then Exit Sub
                     .Cells(1, 7) = price
                     .Cells(1, 9) = VAT
                     
-                    .Cells(1, 12) = Note
-                    .Cells(1, 13) = Note
+                    .Cells(1, 12) = note
+                    .Cells(1, 13) = note
 '                    .Cells(1, 8) = Basis
                     .Cells(1, 10) = category
                     .Cells(1, 11) = CategoryTo

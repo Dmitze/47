@@ -92,7 +92,7 @@ If tempPoolOThings Is Nothing Then Exit Sub
             Nomenclature = rngWithName.Offset(, -6).value
             unit = rngWithName.Offset(, -7).value
 '            category = rngWithName.Offset(, -10).value
-            Note = rngWithName.Offset(, -9).value
+            note = rngWithName.Offset(, -9).value
             price = rngWithName.Offset(, -11).value
             QuantityRest = rngWithName.Offset(, -10).value
 '            Place = rngWithName.Offset(, -3).value
@@ -160,7 +160,7 @@ NextIteration:
                     .Cells(1, 5) = category
                     .Cells(1, 7) = price
                     .Cells(1, 6) = CDbl(quantity)
-                    .Cells(1, 19) = Note
+                    .Cells(1, 19) = note
                     .Cells(1, 21) = CategoryTo
                     
                     .Cells(1, 23) = Note2
@@ -206,7 +206,7 @@ NextIteration:
                     .Cells(1, 14) = category
                     .Cells(1, 16) = price
                     .Cells(1, 15) = CDbl(quantity)
-                    .Cells(1, 20) = Note
+                    .Cells(1, 20) = note
                     .Cells(1, 22) = CategoryTo
                     
                     .Cells(1, 25) = Note2
@@ -445,7 +445,7 @@ Dim quantity As Double
 
 Dim CategoryFrom As String
 Dim CategoryTo As String
-Dim Note As String
+Dim note As String
 Dim Note1 As String
 Dim Note2 As String
 Dim Note3 As String
@@ -570,7 +570,7 @@ Dim listOfThings As String
             
             
             price = rw.Cells(1, colPrice)
-            Note = rw.Cells(1, colNote)
+            note = rw.Cells(1, colNote)
             
             If colNote2 = 0 Then
             Else
@@ -603,7 +603,7 @@ Dim listOfThings As String
                     .Cells(1, 5) = category
                     .Cells(1, 7) = price
                     .Cells(1, 6) = CDbl(quantity)
-                    .Cells(1, 19) = Note
+                    .Cells(1, 19) = note
                     .Cells(1, 21) = CategoryTo
                     
                     .Cells(1, 23) = Note2
@@ -619,7 +619,7 @@ Dim listOfThings As String
                     .Cells(1, 5) = category
                     .Cells(1, 7) = price
                     .Cells(1, 6) = CDbl(quantity)
-                    .Cells(1, 19) = Note
+                    .Cells(1, 19) = note
                     .Cells(1, 21) = CategoryTo
                     
                     .Cells(1, 23) = Note2

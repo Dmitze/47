@@ -308,12 +308,12 @@ End If
 '    allSum = ThisWorkbook.Sheets("Акт закл.(освіж.)440_45").Range("allSumActPlacement440_45").value
     
     ThisWorkbook.Sheets("Акт закл.(освіж.)440_45").Copy 'зберігаємо як нову книгу
-    Dim WbNew As Workbook
-    Set WbNew = ActiveWorkbook
+    Dim wbNew As Workbook
+    Set wbNew = ActiveWorkbook
     
     'замінюємо формули на значення
     Dim cell As Range
-    For Each cell In WbNew.Worksheets(1).Range(Cells(1, 1), Cells(WbNew.Worksheets(1).Range("bookkeepingActPlacement440_45").Row, 16))
+    For Each cell In wbNew.Worksheets(1).Range(Cells(1, 1), Cells(wbNew.Worksheets(1).Range("bookkeepingActPlacement440_45").Row, 16))
         If cell.HasFormula Then
             cell.value = cell.value
         End If
@@ -324,46 +324,46 @@ End If
     
     'реквізити для назви кінцевого файлу
     Dim NumberActPlacement440_45 As String, FromUnit As String, toUnit As String, fromMRP As String, toMRP As String
-    NumberActPlacement440_45 = WbNew.Worksheets(1).Range("NumberActPlacement440_45")
+    NumberActPlacement440_45 = wbNew.Worksheets(1).Range("NumberActPlacement440_45")
     'оскільки зміна якості відбувається в одному підрозділі, то тільки 1 підрозділ
     
-    FromUnit = WbNew.Worksheets(1).Range("FromUnitActPlacement440_45")
+    FromUnit = wbNew.Worksheets(1).Range("FromUnitActPlacement440_45")
 '    toUnit = WbNew.Worksheets(1).Range("toUnitActPlacement440_45")
     '=================3.9.18
     'оскільки зміна якості відбувається в одному підрозділі, то тільки 1 МВО
-    fromMRP = WbNew.Worksheets(1).Range("MRPActPlacement440_45")
+    fromMRP = wbNew.Worksheets(1).Range("MRPActPlacement440_45")
 '    toMRP = WbNew.Worksheets(1).Range("MRPToActPlacement440_45")
     '=================
     
     Dim shp As Shape
-    For Each shp In WbNew.Worksheets(1).Shapes
+    For Each shp In wbNew.Worksheets(1).Shapes
         shp.Delete
     Next shp
     
-    Dim fileName As String, SavePath As String
+    Dim fileName As String, savePath As String
     Dim DateActPlacement440_45 As Date
-    DateActPlacement440_45 = WbNew.Worksheets(1).Range("DateActPlacement440_45")
+    DateActPlacement440_45 = wbNew.Worksheets(1).Range("DateActPlacement440_45")
     
     
     Dim typeDocActPlacement440_45 As String
-        typeDocActPlacement440_45 = WbNew.Worksheets(1).Range("typeDocActPlacement440_45")
+        typeDocActPlacement440_45 = wbNew.Worksheets(1).Range("typeDocActPlacement440_45")
     'Спочатку беремо шлях з комірки
-    SavePath = WbNew.Worksheets(1).Range("PathToSaveActPlacement440_45").value
+    savePath = wbNew.Worksheets(1).Range("PathToSaveActPlacement440_45").value
     
     'Перевіряємо чи існує папка, якщо ні – відкриваємо діалог вибору
     On Error Resume Next
-    If Dir(SavePath, vbDirectory) = vbNullString Then
+    If Dir(savePath, vbDirectory) = vbNullString Then
     On Error GoTo 0
         With Application.FileDialog(msoFileDialogFolderPicker)
             .Title = "Виберіть папку для збереження"
             .AllowMultiSelect = False
             If .show = -1 Then
-                SavePath = .SelectedItems(1)
+                savePath = .SelectedItems(1)
                 'Записуємо новий шлях у клітинку
-                ThisWorkbook.Sheets("Акт закл.(освіж.)440_45").Range("PathToSaveActPlacement440_45").value = SavePath
+                ThisWorkbook.Sheets("Акт закл.(освіж.)440_45").Range("PathToSaveActPlacement440_45").value = savePath
             Else
                 MsgBox "Збереження скасовано", vbExclamation
-                WbNew.Close SaveChanges:=False
+                wbNew.Close SaveChanges:=False
                 Application.DisplayAlerts = True
                 Exit Sub
             End If
@@ -372,11 +372,11 @@ End If
     
     'Формуємо ім'я файлу
     '3.9.11========
-    fileName = SavePath & Application.PathSeparator & CleanFileName(DateActPlacement440_45 & _
+    fileName = savePath & Application.PathSeparator & CleanFileName(DateActPlacement440_45 & _
         " " & typeDocActPlacement440_45 & " " & NumberActPlacement440_45 & " " & FromUnit & " (" & fromMRP & ").xlsx")
     '========
     'Зберігаємо
-    WbNew.SaveAs fileName:=fileName, FileFormat:=xlOpenXMLWorkbook
+    wbNew.SaveAs fileName:=fileName, FileFormat:=xlOpenXMLWorkbook
     
     Application.DisplayAlerts = True
 End Sub

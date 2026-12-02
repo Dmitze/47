@@ -573,18 +573,18 @@ Sub SaveAdd47PNP()
         shp.Delete
     Next shp
         
-    Dim fileName As String, SavePath As String
-    SavePath = ThisWorkbook.Sheets("Додаток 47 пр-непр").Range("PathToSaveAdd47").value
+    Dim fileName As String, savePath As String
+    savePath = ThisWorkbook.Sheets("Додаток 47 пр-непр").Range("PathToSaveAdd47").value
     Dim DateAdd47 As String
     DateAdd47 = Format(Date, "dd.mm.yyyy")
     
-    If Len(SavePath) = 0 Or Dir(SavePath, vbDirectory) = vbNullString Then
+    If Len(savePath) = 0 Or Dir(savePath, vbDirectory) = vbNullString Then
         With Application.FileDialog(msoFileDialogFolderPicker)
             .Title = "Виберіть папку для збереження Додатка 47 пр-непр"
             .AllowMultiSelect = False
             If .show = -1 Then
-                SavePath = .SelectedItems(1)
-                ThisWorkbook.Sheets("Додаток 47 пр-непр").Range("PathToSaveAdd47").value = SavePath
+                savePath = .SelectedItems(1)
+                ThisWorkbook.Sheets("Додаток 47 пр-непр").Range("PathToSaveAdd47").value = savePath
             Else
                 MsgBox "Збереження скасовано", vbExclamation
                 WbNewWO.Close SaveChanges:=False
@@ -593,7 +593,7 @@ Sub SaveAdd47PNP()
         End With
     End If
         
-    fileName = SavePath & Application.PathSeparator & CleanFileName(DateAdd47 & " д47_пр_непр " & nameAdd47 & " " & nomenclature47 & " " & unit47 & " " & formattedPrice & ".xlsx")
+    fileName = savePath & Application.PathSeparator & CleanFileName(DateAdd47 & " д47_пр_непр " & nameAdd47 & " " & nomenclature47 & " " & unit47 & " " & formattedPrice & ".xlsx")
     
     Application.DisplayAlerts = False
     On Error GoTo WrongPath

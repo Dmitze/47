@@ -225,67 +225,67 @@ allCount = ThisWorkbook.Sheets("Акт_пп_Зап440_24").Range("allSumAndQuantity440_2
         ThisWorkbook.Sheets("Акт_пп_Зап440_24").Select 'копіюємо перший лист з нарядом
         ThisWorkbook.Sheets("Акт_пп_Зап440_24").Copy 'зберігаємо як нову книгу
    
-     Dim WbNew As Workbook
+     Dim wbNew As Workbook
      
-        Set WbNew = ActiveWorkbook
+        Set wbNew = ActiveWorkbook
    
      'замінюємо на значення клітинки, які підтягуються по формулі з іншого листа, щоб у збережених документах не злітали дані
      
-      For Each cell In WbNew.Worksheets(1).Range(Cells(1, 1), Cells(WbNew.Worksheets(1).Range("bookkeepingFA440_24").Row, 16))
+      For Each cell In wbNew.Worksheets(1).Range(Cells(1, 1), Cells(wbNew.Worksheets(1).Range("bookkeepingFA440_24").Row, 16))
         If cell.HasFormula Then
             cell.value = cell.value
         End If
      Next cell
      
-    WbNew.Worksheets(1).Range("allSumAndQuantity440_24") = allCount
+    wbNew.Worksheets(1).Range("allSumAndQuantity440_24") = allCount
 '    WbNew.Worksheets(1).Range("allSumFA440_24") = allSum
     
    Dim NumberFA440_24 As String
-     NumberFA440_24 = WbNew.Worksheets(1).Range("NumberFA440_24")
+     NumberFA440_24 = wbNew.Worksheets(1).Range("NumberFA440_24")
      
    Dim FromUnit As String
    Dim toUnit As String
-        FromUnit = WbNew.Worksheets(1).Range("FromUnitFA440_24")
-        toUnit = WbNew.Worksheets(1).Range("toUnitFA440_24")
+        FromUnit = wbNew.Worksheets(1).Range("FromUnitFA440_24")
+        toUnit = wbNew.Worksheets(1).Range("toUnitFA440_24")
         
 '=================3.9.11
    Dim fromMRP  As String
    Dim toMRP As String
     
-    fromMRP = WbNew.Worksheets(1).Range("MRPFromFA440_24")
-    toMRP = WbNew.Worksheets(1).Range("MRPToFA440_24")
+    fromMRP = wbNew.Worksheets(1).Range("MRPFromFA440_24")
+    toMRP = wbNew.Worksheets(1).Range("MRPToFA440_24")
 '=================
         
         
         
     Dim shp As Shape
-    For Each shp In WbNew.Worksheets(1).Shapes
+    For Each shp In wbNew.Worksheets(1).Shapes
         shp.Delete
     Next shp
         
       Dim fileName As String, fileName2 As String, lineBrake As String
         'Шлях до файла зберігання
-        SavePath = WbNew.Worksheets(1).Range("PathToSaveFA440_24")
+        savePath = wbNew.Worksheets(1).Range("PathToSaveFA440_24")
         Dim DateFA440_24 As Date
-        DateFA440_24 = WbNew.Worksheets(1).Range("DateFA440_24")
+        DateFA440_24 = wbNew.Worksheets(1).Range("DateFA440_24")
         
         Dim typeDocFA440_24 As String
-        typeDocFA440_24 = WbNew.Worksheets(1).Range("typeDocFA440_24")
+        typeDocFA440_24 = wbNew.Worksheets(1).Range("typeDocFA440_24")
         
         
         On Error Resume Next
-         If Dir(SavePath, vbDirectory) = vbNullString Then
+         If Dir(savePath, vbDirectory) = vbNullString Then
          On Error GoTo 0
         With Application.FileDialog(msoFileDialogFolderPicker)
             .Title = "Виберіть папку для збереження"
             .AllowMultiSelect = False
             If .show = -1 Then
-                SavePath = .SelectedItems(1)
+                savePath = .SelectedItems(1)
                 'Записуємо новий шлях у клітинку
-                ThisWorkbook.Sheets("Акт_пп_Зап440_24").Range("PathToSaveFA440_24").value = SavePath
+                ThisWorkbook.Sheets("Акт_пп_Зап440_24").Range("PathToSaveFA440_24").value = savePath
             Else
                 MsgBox "Збереження скасовано", vbExclamation
-                WbNew.Close SaveChanges:=False
+                wbNew.Close SaveChanges:=False
                 Application.DisplayAlerts = True
                 Exit Sub
             End If
@@ -297,7 +297,7 @@ allCount = ThisWorkbook.Sheets("Акт_пп_Зап440_24").Range("allSumAndQuantity440_2
         
         'складаємо назву файла
         '3.9.11========
-        fileName = SavePath & Application.PathSeparator & CleanFileName(DateFA440_24 & _
+        fileName = savePath & Application.PathSeparator & CleanFileName(DateFA440_24 & _
         " " & typeDocFA440_24 & " " & NumberFA440_24 & " " & FromUnit & " (" & fromMRP & ") - " & toUnit & " (" & toMRP & ").xlsx")
         '========
      
@@ -306,7 +306,7 @@ allCount = ThisWorkbook.Sheets("Акт_пп_Зап440_24").Range("allSumAndQuantity440_2
         
            'зберігаємо файл
         On Error GoTo WrongPath
-         WbNew.SaveAs fileName:=fileName, FileFormat:=xlOpenXMLWorkbook
+         wbNew.SaveAs fileName:=fileName, FileFormat:=xlOpenXMLWorkbook
      On Error GoTo 0
       Exit Sub
 WrongPath:

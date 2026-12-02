@@ -246,25 +246,25 @@ allSumWOff = ThisWorkbook.Sheets("Акт списання").Range("allSumWOff").value
         
       Dim fileName As String, fileName2 As String, lineBrake As String
         'Шлях до файла зберігання
-        SavePath = WbNewWO.Worksheets(1).Range("PathToSaveWiteOff")
+        savePath = WbNewWO.Worksheets(1).Range("PathToSaveWiteOff")
         Dim DateWOff As Date
         DateWOff = WbNewWO.Worksheets(1).Range("DateWOff")
         
         
           'Перевіряємо чи існує папка, якщо ні – відкриваємо діалог вибору
     On Error Resume Next
-    If Dir(SavePath, vbDirectory) = vbNullString Then
+    If Dir(savePath, vbDirectory) = vbNullString Then
     On Error GoTo 0
         With Application.FileDialog(msoFileDialogFolderPicker)
             .Title = "Виберіть папку для збереження"
             .AllowMultiSelect = False
             If .show = -1 Then
-                SavePath = .SelectedItems(1)
+                savePath = .SelectedItems(1)
                 'Записуємо новий шлях у клітинку
-                ThisWorkbook.Sheets("Акт списання").Range("PathToSaveWiteOff").value = SavePath
+                ThisWorkbook.Sheets("Акт списання").Range("PathToSaveWiteOff").value = savePath
             Else
                 MsgBox "Збереження скасовано", vbExclamation
-                WbNew.Close SaveChanges:=False
+                wbNew.Close SaveChanges:=False
                 Application.DisplayAlerts = True
                 Exit Sub
             End If
@@ -274,7 +274,7 @@ allSumWOff = ThisWorkbook.Sheets("Акт списання").Range("allSumWOff").value
         
         'складаємо назву файла
         '3.9.11========
-        fileName = SavePath & Application.PathSeparator & CleanFileName(DateWOff & _
+        fileName = savePath & Application.PathSeparator & CleanFileName(DateWOff & _
         " Акт спис. запасів № " & NumberWOff & " з " & FromUnit & " (" & fromMRP & ").xlsx")
          '========
 

@@ -354,12 +354,12 @@ End If
 '    allSum = ThisWorkbook.Sheets("Акт зм. якіс. ст. д14 81").Range("allSumActChangeState81_14").value
     
     ThisWorkbook.Sheets("Акт зм. якіс. ст. д14 81").Copy 'зберігаємо як нову книгу
-    Dim WbNew As Workbook
-    Set WbNew = ActiveWorkbook
+    Dim wbNew As Workbook
+    Set wbNew = ActiveWorkbook
     
     'замінюємо формули на значення
     Dim cell As Range
-    For Each cell In WbNew.Worksheets(1).Range(Cells(1, 1), Cells(WbNew.Worksheets(1).Range("bookkeepingActChangeState81_14").Row, 16))
+    For Each cell In wbNew.Worksheets(1).Range(Cells(1, 1), Cells(wbNew.Worksheets(1).Range("bookkeepingActChangeState81_14").Row, 16))
         If cell.HasFormula Then
             cell.value = cell.value
         End If
@@ -370,46 +370,46 @@ End If
     
     'реквізити для назви кінцевого файлу
     Dim NumberActChangeState81_14 As String, FromUnit As String, toUnit As String, fromMRP As String, toMRP As String
-    NumberActChangeState81_14 = WbNew.Worksheets(1).Range("NumberActChangeState81_14")
+    NumberActChangeState81_14 = wbNew.Worksheets(1).Range("NumberActChangeState81_14")
     'оскільки зміна якості відбувається в одному підрозділі, то тільки 1 підрозділ
     
-    FromUnit = WbNew.Worksheets(1).Range("FromUnitActChangeState81_14")
+    FromUnit = wbNew.Worksheets(1).Range("FromUnitActChangeState81_14")
 '    toUnit = WbNew.Worksheets(1).Range("toUnitActChangeState81_14")
     '=================3.9.18
     'оскільки зміна якості відбувається в одному підрозділі, то тільки 1 МВО
-    fromMRP = WbNew.Worksheets(1).Range("MRPActChangeState81_14")
+    fromMRP = wbNew.Worksheets(1).Range("MRPActChangeState81_14")
 '    toMRP = WbNew.Worksheets(1).Range("MRPToActChangeState81_14")
     '=================
     
     Dim shp As Shape
-    For Each shp In WbNew.Worksheets(1).Shapes
+    For Each shp In wbNew.Worksheets(1).Shapes
         shp.Delete
     Next shp
     
-    Dim fileName As String, SavePath As String
+    Dim fileName As String, savePath As String
     Dim DateActChangeState81_14 As Date
-    DateActChangeState81_14 = WbNew.Worksheets(1).Range("DateActChangeState81_14")
+    DateActChangeState81_14 = wbNew.Worksheets(1).Range("DateActChangeState81_14")
     
     
     Dim typeDocActChangeState81_14 As String
-        typeDocActChangeState81_14 = WbNew.Worksheets(1).Range("typeDocActChangeState81_14")
+        typeDocActChangeState81_14 = wbNew.Worksheets(1).Range("typeDocActChangeState81_14")
     'Спочатку беремо шлях з комірки
-    SavePath = WbNew.Worksheets(1).Range("PathToSaveActChangeState81_14").value
+    savePath = wbNew.Worksheets(1).Range("PathToSaveActChangeState81_14").value
     
     'Перевіряємо чи існує папка, якщо ні – відкриваємо діалог вибору
     On Error Resume Next
-    If Dir(SavePath, vbDirectory) = vbNullString Then
+    If Dir(savePath, vbDirectory) = vbNullString Then
     On Error GoTo 0
         With Application.FileDialog(msoFileDialogFolderPicker)
             .Title = "Виберіть папку для збереження"
             .AllowMultiSelect = False
             If .show = -1 Then
-                SavePath = .SelectedItems(1)
+                savePath = .SelectedItems(1)
                 'Записуємо новий шлях у клітинку
-                ThisWorkbook.Sheets("Акт зм. якіс. ст. д14 81").Range("PathToSaveActChangeState81_14").value = SavePath
+                ThisWorkbook.Sheets("Акт зм. якіс. ст. д14 81").Range("PathToSaveActChangeState81_14").value = savePath
             Else
                 MsgBox "Збереження скасовано", vbExclamation
-                WbNew.Close SaveChanges:=False
+                wbNew.Close SaveChanges:=False
                 Application.DisplayAlerts = True
                 Exit Sub
             End If
@@ -418,11 +418,11 @@ End If
     
     'Формуємо ім'я файлу
     '3.9.11========
-    fileName = SavePath & Application.PathSeparator & CleanFileName(DateActChangeState81_14 & _
+    fileName = savePath & Application.PathSeparator & CleanFileName(DateActChangeState81_14 & _
         " " & typeDocActChangeState81_14 & " " & NumberActChangeState81_14 & " " & FromUnit & " (" & fromMRP & ").xlsx")
     '========
     'Зберігаємо
-    WbNew.SaveAs fileName:=fileName, FileFormat:=xlOpenXMLWorkbook
+    wbNew.SaveAs fileName:=fileName, FileFormat:=xlOpenXMLWorkbook
     
     Application.DisplayAlerts = True
 End Sub

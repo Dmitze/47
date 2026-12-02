@@ -84,7 +84,7 @@ Public Sub BuildInventoryReportNCA()
             wsTroops.Range("A1:A" & wsTroops.Rows.count).ClearContents ' Очистити перед вставкою
 
             Dim unitKey As Variant
-            For Each unitKey In dictUnits.keys
+            For Each unitKey In dictUnits.Keys
                 wsTroops.Cells(t, 1).value = unitKey
                 t = t + 1
             Next unitKey
@@ -600,7 +600,7 @@ End Function
 ' Сортує ключі спочатку за рахунком, потім за найменуванням
 Private Function SortedKeysByAccountName(ByRef dictAccount As Object, ByRef dictBal As Object) As Variant
     Dim arr As Variant, i As Long, j As Long, tmp As Variant
-    arr = dictBal.keys
+    arr = dictBal.Keys
     For i = LBound(arr) To UBound(arr) - 1
         For j = i + 1 To UBound(arr)
             Dim ai As String, aj As String, acci As String, accj As String
@@ -683,7 +683,7 @@ Private Sub FillInventorySubaccounts(ByVal dictAccount As Object)
     Next account
 
     ' Формуємо текст
-    For Each account In dictUsed.keys
+    For Each account In dictUsed.Keys
 
         If result <> "" Then result = result & ", "
 
@@ -716,17 +716,17 @@ Sub SaveInventoryNCA()
         ThisWorkbook.Sheets("Інвентаризаційний опис НА").Select 'копіюємо перший лист з нарядом
         ThisWorkbook.Sheets("Інвентаризаційний опис НА").Copy 'зберігаємо як нову книгу
    
-     Dim WbNew As Workbook
+     Dim wbNew As Workbook
      Dim cell
-        Set WbNew = ActiveWorkbook
+        Set wbNew = ActiveWorkbook
    
     Dim shp As Shape
-    For Each shp In WbNew.Worksheets(1).Shapes
+    For Each shp In wbNew.Worksheets(1).Shapes
         shp.Delete
     Next shp
     
     Dim wsNew As Worksheet
-    Set wsNew = WbNew.Worksheets(1)
+    Set wsNew = wbNew.Worksheets(1)
     
     Dim lastR As Long
     lastR = wsNew.Range("invLastRow").Row
@@ -737,7 +737,7 @@ Sub SaveInventoryNCA()
     
     ' Зберігаємо файл без попереджень про сумісність
     Application.DisplayAlerts = False
-    WbNew.SaveAs fileName:=ThisWorkbook.Path & Application.PathSeparator & _
+    wbNew.SaveAs fileName:=ThisWorkbook.Path & Application.PathSeparator & _
         CleanFileName("Інвентаризаційний опис НА " & wsNew.Range("invAsOf").value & " " & _
         wsNew.Range("invUnit").value & ".xlsx"), FileFormat:=xlOpenXMLWorkbook
     Application.DisplayAlerts = True

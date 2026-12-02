@@ -296,12 +296,12 @@ End If
     
     
     ThisWorkbook.Sheets("Заявка").Copy 'зберігаємо як нову книгу
-    Dim WbNew As Workbook
-    Set WbNew = ActiveWorkbook
+    Dim wbNew As Workbook
+    Set wbNew = ActiveWorkbook
     
     'замінюємо формули на значення
     Dim cell As Range
-    For Each cell In WbNew.Worksheets(1).Range(Cells(1, 1), Cells(WbNew.Worksheets(1).Range("bookkeepingRequest").Row, 16))
+    For Each cell In wbNew.Worksheets(1).Range(Cells(1, 1), Cells(wbNew.Worksheets(1).Range("bookkeepingRequest").Row, 16))
         If cell.HasFormula Then
             cell.value = cell.value
         End If
@@ -310,46 +310,46 @@ End If
     
     'реквізити для назви кінцевого файлу
     Dim NumberRequest As String, FromUnit As String, toUnit As String, fromMRP As String, toMRP As String
-    NumberRequest = WbNew.Worksheets(1).Range("NumberRequest")
+    NumberRequest = wbNew.Worksheets(1).Range("NumberRequest")
     'оскільки зміна якості відбувається в одному підрозділі, то тільки 1 підрозділ
     
-    FromUnit = WbNew.Worksheets(1).Range("FromUnitRequest")
+    FromUnit = wbNew.Worksheets(1).Range("FromUnitRequest")
 '    toUnit = WbNew.Worksheets(1).Range("toUnitRequest")
     '=================3.9.18
     'оскільки зміна якості відбувається в одному підрозділі, то тільки 1 МВО
-    fromMRP = WbNew.Worksheets(1).Range("MRPRequest")
+    fromMRP = wbNew.Worksheets(1).Range("MRPRequest")
 '    toMRP = WbNew.Worksheets(1).Range("MRPToRequest")
     '=================
     
     Dim shp As Shape
-    For Each shp In WbNew.Worksheets(1).Shapes
+    For Each shp In wbNew.Worksheets(1).Shapes
         shp.Delete
     Next shp
     
-    Dim fileName As String, SavePath As String
+    Dim fileName As String, savePath As String
     Dim DateRequest As Date
-    DateRequest = WbNew.Worksheets(1).Range("DateRequest")
+    DateRequest = wbNew.Worksheets(1).Range("DateRequest")
     
     
     Dim typeDocRequest As String
-        typeDocRequest = WbNew.Worksheets(1).Range("typeDocRequest")
+        typeDocRequest = wbNew.Worksheets(1).Range("typeDocRequest")
     'Спочатку беремо шлях з комірки
-    SavePath = WbNew.Worksheets(1).Range("PathToSaveRequest").value
+    savePath = wbNew.Worksheets(1).Range("PathToSaveRequest").value
     
     'Перевіряємо чи існує папка, якщо ні – відкриваємо діалог вибору
     On Error Resume Next
-    If Dir(SavePath, vbDirectory) = vbNullString Then
+    If Dir(savePath, vbDirectory) = vbNullString Then
     On Error GoTo 0
         With Application.FileDialog(msoFileDialogFolderPicker)
             .Title = "Виберіть папку для збереження"
             .AllowMultiSelect = False
             If .show = -1 Then
-                SavePath = .SelectedItems(1)
+                savePath = .SelectedItems(1)
                 'Записуємо новий шлях у клітинку
-                ThisWorkbook.Sheets("Заявка").Range("PathToSaveRequest").value = SavePath
+                ThisWorkbook.Sheets("Заявка").Range("PathToSaveRequest").value = savePath
             Else
                 MsgBox "Збереження скасовано", vbExclamation
-                WbNew.Close SaveChanges:=False
+                wbNew.Close SaveChanges:=False
                 Application.DisplayAlerts = True
                 Exit Sub
             End If
@@ -358,11 +358,11 @@ End If
     
     'Формуємо ім'я файлу
     '3.9.11========
-    fileName = SavePath & Application.PathSeparator & CleanFileName(DateRequest & _
+    fileName = savePath & Application.PathSeparator & CleanFileName(DateRequest & _
         " " & typeDocRequest & " " & NumberRequest & " " & FromUnit & " (" & fromMRP & ").xlsx")
     '========
     'Зберігаємо
-    WbNew.SaveAs fileName:=fileName, FileFormat:=xlOpenXMLWorkbook
+    wbNew.SaveAs fileName:=fileName, FileFormat:=xlOpenXMLWorkbook
     
     Application.DisplayAlerts = True
 End Sub

@@ -166,7 +166,7 @@ Sub UpdateResiduseDetailedAll()
 
     ' Точний розмір буфера виводу
     totalSlots = dictItemStat.count + 1
-    For Each unitKey In dictUnitStat.keys
+    For Each unitKey In dictUnitStat.Keys
         Set d = dictUnitStat(unitKey)
         totalSlots = totalSlots + d.count
     Next unitKey
@@ -175,7 +175,7 @@ Sub UpdateResiduseDetailedAll()
     n = 0
 
     ' 1) Залишки на Складі: (Отримано + Повернено) - Видано > 0
-    allKeys = dictItemStat.keys
+    allKeys = dictItemStat.Keys
     For k = 0 To dictItemStat.count - 1
         st = dictItemStat(allKeys(k))
         v = Round(CDbl(st(0)) + CDbl(st(2)) - CDbl(st(1)), 6)
@@ -202,10 +202,10 @@ Sub UpdateResiduseDetailedAll()
     Next k
 
     ' 2) Залишки по підрозділах: max(0, Видано - Повернено - Знищено) > 0
-    For Each unitKey In dictUnitStat.keys
+    For Each unitKey In dictUnitStat.Keys
         If Not R2IsWriteOff(CStr(unitKey)) And Not R2IsSklad(CStr(unitKey)) Then
             Set d = dictUnitStat(unitKey)
-            allKeys = d.keys
+            allKeys = d.Keys
             For k = 0 To d.count - 1
                 uStat = d(allKeys(k))
                 v = Round(CDbl(uStat(0)) - CDbl(uStat(1)) - CDbl(uStat(2)), 6)

@@ -244,69 +244,69 @@ allSum = ThisWorkbook.Sheets("Акт вн. пер. ОЗ 818").Range("allSumInvFA818").valu
         ThisWorkbook.Sheets("Акт вн. пер. ОЗ 818").Select 'копіюємо перший лист з нарядом
         ThisWorkbook.Sheets("Акт вн. пер. ОЗ 818").Copy 'зберігаємо як нову книгу
    
-     Dim WbNew As Workbook
+     Dim wbNew As Workbook
      
-        Set WbNew = ActiveWorkbook
+        Set wbNew = ActiveWorkbook
    
      'замінюємо на значення клітинки, які підтягуються по формулі з іншого листа, щоб у збережених документах не злітали дані
      
-      For Each cell In WbNew.Worksheets(1).Range(Cells(1, 1), Cells(WbNew.Worksheets(1).Range("bookkeepingInvFA818").Row, 16))
+      For Each cell In wbNew.Worksheets(1).Range(Cells(1, 1), Cells(wbNew.Worksheets(1).Range("bookkeepingInvFA818").Row, 16))
         If cell.HasFormula Then
             cell.value = cell.value
         End If
      Next cell
      
-    WbNew.Worksheets(1).Range("allCountInvFA818") = allCount
-    WbNew.Worksheets(1).Range("allSumInvFA818") = allSum
+    wbNew.Worksheets(1).Range("allCountInvFA818") = allCount
+    wbNew.Worksheets(1).Range("allSumInvFA818") = allSum
     
    Dim NumberInvFA818 As String
-     NumberInvFA818 = WbNew.Worksheets(1).Range("NumberInvFA818")
+     NumberInvFA818 = wbNew.Worksheets(1).Range("NumberInvFA818")
      
    Dim FromUnit As String
    Dim toUnit As String
-        FromUnit = WbNew.Worksheets(1).Range("FromUnitInvFA818")
-        toUnit = WbNew.Worksheets(1).Range("toUnitInvFA818")
+        FromUnit = wbNew.Worksheets(1).Range("FromUnitInvFA818")
+        toUnit = wbNew.Worksheets(1).Range("toUnitInvFA818")
         
     '=================3.9.11
    Dim fromMRP  As String
    Dim toMRP As String
     
-    fromMRP = WbNew.Worksheets(1).Range("MRPInvFromFA818")
-    toMRP = WbNew.Worksheets(1).Range("MRPToInvFA818")
+    fromMRP = wbNew.Worksheets(1).Range("MRPInvFromFA818")
+    toMRP = wbNew.Worksheets(1).Range("MRPToInvFA818")
     '=================
         
         
         
     Dim shp As Shape
-    For Each shp In WbNew.Worksheets(1).Shapes
+    For Each shp In wbNew.Worksheets(1).Shapes
         shp.Delete
     Next shp
         
       Dim fileName As String, fileName2 As String, lineBrake As String
         'Шлях до файла зберігання
-        SavePath = WbNew.Worksheets(1).Range("PathToSaveInvFA818")
+        savePath = wbNew.Worksheets(1).Range("PathToSaveInvFA818")
         Dim DateInvFA818 As Date
-        DateInvFA818 = WbNew.Worksheets(1).Range("DateInvFA818")
+        DateInvFA818 = wbNew.Worksheets(1).Range("DateInvFA818")
         Dim typeDocInvFA818 As String
-        typeDocInvFA818 = WbNew.Worksheets(1).Range("typeDocInvFA818")
+        typeDocInvFA818 = wbNew.Worksheets(1).Range("typeDocInvFA818")
         
         
         
         
         'Перевіряємо чи існує папка, якщо ні – відкриваємо діалог вибору
     On Error Resume Next
-    If Dir(SavePath, vbDirectory) = vbNullString Then
+    If Dir(savePath, vbDirectory) = vbNullString Then
     On Error GoTo 0
         With Application.FileDialog(msoFileDialogFolderPicker)
             .Title = "Виберіть папку для збереження"
             .AllowMultiSelect = False
             If .show = -1 Then
-                SavePath = .SelectedItems(1)
+                savePath = .SelectedItems(1)
                 'Записуємо новий шлях у клітинку
-                ThisWorkbook.Sheets("Акт вн. пер. ОЗ 818").Range("PathToSaveInvFA818").value = SavePath
+                ThisWorkbook.Sheets("Акт вн. пер. ОЗ 818").Range("PathToSaveInvFA818").value = savePath
             Else
                 MsgBox "Збереження скасовано", vbExclamation
-                WbNew.Close SaveChanges:=False
+                wbNew.Close SaveChanges:=False
                 Application.DisplayAlerts = True
                 Exit Sub
             End If
@@ -317,14 +317,14 @@ allSum = ThisWorkbook.Sheets("Акт вн. пер. ОЗ 818").Range("allSumInvFA818").valu
         
         'складаємо назву файла
         '3.9.11========
-        fileName = SavePath & Application.PathSeparator & CleanFileName(DateInvFA818 & _
+        fileName = savePath & Application.PathSeparator & CleanFileName(DateInvFA818 & _
         " " & typeDocInvFA818 & " " & NumberInvFA818 & " " & FromUnit & " (" & fromMRP & ") - " & toUnit & " (" & toMRP & ").xlsx")
         '========
         
         
           'зберігаємо файл
         On Error GoTo WrongPath
-         WbNew.SaveAs fileName:=fileName, FileFormat:=xlOpenXMLWorkbook
+         wbNew.SaveAs fileName:=fileName, FileFormat:=xlOpenXMLWorkbook
      On Error GoTo 0
       Exit Sub
 WrongPath:

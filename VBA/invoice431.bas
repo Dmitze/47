@@ -248,66 +248,66 @@ allSum = ThisWorkbook.Sheets("Накладна431").Range("allSumInv431").value
         
 
     
-     Dim WbNew As Workbook
+     Dim wbNew As Workbook
      
-        Set WbNew = ActiveWorkbook
+        Set wbNew = ActiveWorkbook
    
      'замінюємо на значення клітинки, які підтягуються по формулі з іншого листа, щоб у збережених документах не злітали дані
      
-      For Each cell In WbNew.Worksheets(1).Range(Cells(1, 1), Cells(WbNew.Worksheets(1).Range("bookkeepingInv431").Row, 16))
+      For Each cell In wbNew.Worksheets(1).Range(Cells(1, 1), Cells(wbNew.Worksheets(1).Range("bookkeepingInv431").Row, 16))
         If cell.HasFormula Then
             cell.value = cell.value
         End If
      Next cell
      
-    WbNew.Worksheets(1).Range("allCountInv431") = allCount
-    WbNew.Worksheets(1).Range("allSumInv431") = allSum
+    wbNew.Worksheets(1).Range("allCountInv431") = allCount
+    wbNew.Worksheets(1).Range("allSumInv431") = allSum
     
    Dim NumberInv431 As String
-     NumberInv431 = WbNew.Worksheets(1).Range("NumberInv431")
+     NumberInv431 = wbNew.Worksheets(1).Range("NumberInv431")
      
    Dim FromUnit As String
    Dim toUnit As String
-        FromUnit = WbNew.Worksheets(1).Range("FromUnitInv431")
-        toUnit = WbNew.Worksheets(1).Range("toUnitInv431")
+        FromUnit = wbNew.Worksheets(1).Range("FromUnitInv431")
+        toUnit = wbNew.Worksheets(1).Range("toUnitInv431")
         
     '=================3.9.11
    Dim fromMRP  As String
    Dim toMRP As String
     
-    fromMRP = WbNew.Worksheets(1).Range("MRPInv431")
-    toMRP = WbNew.Worksheets(1).Range("MRPToInv431")
+    fromMRP = wbNew.Worksheets(1).Range("MRPInv431")
+    toMRP = wbNew.Worksheets(1).Range("MRPToInv431")
     '=================
         
         
         
         
     Dim shp As Shape
-    For Each shp In WbNew.Worksheets(1).Shapes
+    For Each shp In wbNew.Worksheets(1).Shapes
         shp.Delete
     Next shp
         
       Dim fileName As String, fileName2 As String, lineBrake As String
         'Шлях до файла зберігання
-        SavePath = WbNew.Worksheets(1).Range("PathToSaveInv431")
+        savePath = wbNew.Worksheets(1).Range("PathToSaveInv431")
         Dim DateInv431 As Date
-        DateInv431 = WbNew.Worksheets(1).Range("DateInv431")
+        DateInv431 = wbNew.Worksheets(1).Range("DateInv431")
         'складаємо назву файла
         
         
                On Error Resume Next
-         If Dir(SavePath, vbDirectory) = vbNullString Then
+         If Dir(savePath, vbDirectory) = vbNullString Then
          On Error GoTo 0
         With Application.FileDialog(msoFileDialogFolderPicker)
             .Title = "Виберіть папку для збереження"
             .AllowMultiSelect = False
             If .show = -1 Then
-                SavePath = .SelectedItems(1)
+                savePath = .SelectedItems(1)
                 'Записуємо новий шлях у клітинку
-                ThisWorkbook.Sheets("Накладна431").Range("PathToSaveInv431").value = SavePath
+                ThisWorkbook.Sheets("Накладна431").Range("PathToSaveInv431").value = savePath
             Else
                 MsgBox "Збереження скасовано", vbExclamation
-                WbNew.Close SaveChanges:=False
+                wbNew.Close SaveChanges:=False
                 Application.DisplayAlerts = True
                 Exit Sub
             End If
@@ -319,7 +319,7 @@ allSum = ThisWorkbook.Sheets("Накладна431").Range("allSumInv431").value
         
         'складаємо назву файла
         '3.9.11========
-        fileName = SavePath & Application.PathSeparator & CleanFileName(DateInv431 & _
+        fileName = savePath & Application.PathSeparator & CleanFileName(DateInv431 & _
         " Накладна(вим.)№ " & NumberInv431 & " " & FromUnit & " (" & fromMRP & ") - " & toUnit & " (" & toMRP & ").xlsx")
         '========
         
@@ -327,7 +327,7 @@ allSum = ThisWorkbook.Sheets("Накладна431").Range("allSumInv431").value
         
           'зберігаємо файл
         On Error GoTo WrongPath
-         WbNew.SaveAs fileName:=fileName, FileFormat:=xlOpenXMLWorkbook
+         wbNew.SaveAs fileName:=fileName, FileFormat:=xlOpenXMLWorkbook
      On Error GoTo 0
       Exit Sub
 WrongPath:

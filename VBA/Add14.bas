@@ -1,6 +1,5 @@
 Attribute VB_Name = "Add14"
 
-
 Option Explicit
 
 ' ============================================================
@@ -621,7 +620,7 @@ Sub SaveAdd13()
     Dim wsSrc As Worksheet
     Dim WbNewWO As Workbook
     Dim i As Long
-    Dim SavePath As String
+    Dim savePath As String
     Dim DateAdd13 As String
     Dim fileName As String
 
@@ -636,18 +635,18 @@ Sub SaveAdd13()
     Next i
 
     ' шлях до папки збереження
-    SavePath = Trim(SafeStr(wsSrc.Range("PathToSaveAdd13").value))
-    If Right(SavePath, 1) = Application.PathSeparator Then SavePath = Left(SavePath, Len(SavePath) - 1)
+    savePath = Trim(SafeStr(wsSrc.Range("PathToSaveAdd13").value))
+    If Right(savePath, 1) = Application.PathSeparator Then savePath = Left(savePath, Len(savePath) - 1)
 
     ' якщо папки не існує - діалог вибору
-    If Not FolderExists(SavePath) Then
+    If Not FolderExists(savePath) Then
         With Application.FileDialog(msoFileDialogFolderPicker)
             .Title = "Виберіть папку для збереження"
             .AllowMultiSelect = False
             If .show = -1 Then
-                SavePath = .SelectedItems(1)
-                wsSrc.Range("PathToSaveAdd13").value = SavePath
-                If Right(SavePath, 1) = Application.PathSeparator Then SavePath = Left(SavePath, Len(SavePath) - 1)
+                savePath = .SelectedItems(1)
+                wsSrc.Range("PathToSaveAdd13").value = savePath
+                If Right(savePath, 1) = Application.PathSeparator Then savePath = Left(savePath, Len(savePath) - 1)
             Else
                 MsgBox "Збереження скасовано", vbExclamation
                 Application.DisplayAlerts = False
@@ -659,7 +658,7 @@ Sub SaveAdd13()
     End If
 
     DateAdd13 = Format(Date, "dd.mm.yyyy")
-    fileName = SavePath & Application.PathSeparator & CleanFileName(DateAdd13 & " д13 " & ".xlsx")
+    fileName = savePath & Application.PathSeparator & CleanFileName(DateAdd13 & " д13 " & ".xlsx")
 
     On Error GoTo WrongPath
     WbNewWO.SaveAs fileName:=fileName, FileFormat:=xlOpenXMLWorkbook
@@ -672,8 +671,6 @@ WrongPath:
            "Перевірте адресу збереження (на зразок ""D:\База обліку майна ЗСУ 2024"", без косої лінії в кінці) і спробуйте ще раз.", _
            vbCritical, "Неправильний шлях збереження"
 End Sub
-
-
 
 
 

@@ -7,7 +7,7 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = True
-Private Sub Worksheet_BeforeRightClick(ByVal Target As Range, Cancel As Boolean)
+Private Sub Worksheet_BeforeRightClick(ByVal target As Range, Cancel As Boolean)
 
     Dim lo As ListObject
     Dim cb As CommandBar
@@ -72,6 +72,6 @@ Next cell
 
 End Sub
 
-Private Sub Worksheet_SelectionChange(ByVal Target As Range)
+Private Sub Worksheet_SelectionChange(ByVal target As Range)
     RemoveCustomContextMenu
 End Sub

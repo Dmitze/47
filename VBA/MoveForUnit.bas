@@ -99,7 +99,7 @@ Sub MoveUnitGoods()
     Dim unitKey As Variant
     ReDim unitArr(1 To dictUnits.count, 1 To 1)
     i = 1
-    For Each unitKey In dictUnits.keys
+    For Each unitKey In dictUnits.Keys
         unitArr(i, 1) = unitKey
         i = i + 1
     Next unitKey
@@ -418,20 +418,20 @@ End Function
 
 Sub SaveMoveUnitGoods()
     ThisWorkbook.Sheets("–ух по п≥дрозд≥лу").Copy
-    Dim WbNew As Workbook
+    Dim wbNew As Workbook
     Dim shp As Shape
     Dim fileName As String
 
-    Set WbNew = ActiveWorkbook
-    For Each shp In WbNew.Worksheets(1).Shapes
+    Set wbNew = ActiveWorkbook
+    For Each shp In wbNew.Worksheets(1).Shapes
         shp.Delete
     Next shp
 
-    fileName = ", рух майна станом на " & WbNew.Worksheets(1).Range("CreateDate").value
+    fileName = ", рух майна станом на " & wbNew.Worksheets(1).Range("CreateDate").value
 
     Application.DisplayAlerts = False
-    WbNew.SaveAs fileName:=ThisWorkbook.Path & Application.PathSeparator & _
-        CleanFileName(WbNew.Worksheets(1).Range("moveUnit").value & _
+    wbNew.SaveAs fileName:=ThisWorkbook.Path & Application.PathSeparator & _
+        CleanFileName(wbNew.Worksheets(1).Range("moveUnit").value & _
         fileName & ".xlsx"), FileFormat:=xlOpenXMLWorkbook
     Application.DisplayAlerts = True
 

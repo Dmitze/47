@@ -9,7 +9,7 @@ Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = True
 '============3.9.16=========
 
-Private Sub Worksheet_BeforeRightClick(ByVal Target As Range, Cancel As Boolean)
+Private Sub Worksheet_BeforeRightClick(ByVal target As Range, Cancel As Boolean)
 
     Dim lo As ListObject
     Dim cb As CommandBar
@@ -20,7 +20,7 @@ Private Sub Worksheet_BeforeRightClick(ByVal Target As Range, Cancel As Boolean)
     Set lo = Me.ListObjects("tbAllRequests")
 
     'перевірка чи клік у таблиці
-    If Intersect(Target, lo.DataBodyRange) Is Nothing Then Exit Sub
+    If Intersect(target, lo.DataBodyRange) Is Nothing Then Exit Sub
 
     Cancel = True
 
@@ -66,7 +66,7 @@ Private Sub Worksheet_BeforeRightClick(ByVal Target As Range, Cancel As Boolean)
 End Sub
 
 
-Private Sub Worksheet_SelectionChange(ByVal Target As Range)
+Private Sub Worksheet_SelectionChange(ByVal target As Range)
     RemoveCustomContextMenu
 End Sub
 

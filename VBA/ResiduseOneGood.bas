@@ -236,7 +236,7 @@ Sub ResiduseForGood()
     Dim k As Long, totalKeys As Long, allKeys As Variant
     Dim currentQty As Double
 
-    allKeys = dictUnits.keys
+    allKeys = dictUnits.Keys
     totalKeys = dictUnits.count
 
     For k = 1 To totalKeys

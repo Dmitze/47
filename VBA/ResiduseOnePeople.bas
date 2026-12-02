@@ -65,7 +65,7 @@ Sub UpdateResiduseOnePeople()
     wsTroops.Range("B1:B" & wsTroops.Rows.count).ClearContents
 
     Dim personKey As Variant
-    For Each personKey In dictPeople.keys
+    For Each personKey In dictPeople.Keys
         wsTroops.Cells(k, 2).value = personKey
         k = k + 1
     Next personKey
@@ -210,7 +210,7 @@ Sub UpdateResiduseOnePeople()
     ' Відбираємо лише позитивні залишки (> 0)
     Dim kList As Variant, meta As Variant
     Dim nOut As Long, d As Long, netBal As Double
-    kList = dictBalances.keys
+    kList = dictBalances.Keys
     nOut = 0
 
     For i = LBound(kList) To UBound(kList)
@@ -263,34 +263,34 @@ Sub SaveResiduseOnePeople()
     On Error GoTo ErrHandler
 
     ThisWorkbook.Sheets("Довідка по людині").Copy
-    Dim WbNew As Workbook
-    Set WbNew = ActiveWorkbook
+    Dim wbNew As Workbook
+    Set wbNew = ActiveWorkbook
 
     Dim shp As Shape
-    For Each shp In WbNew.Worksheets(1).Shapes
+    For Each shp In wbNew.Worksheets(1).Shapes
         shp.Delete
     Next shp
 
     Dim fileName As String
     fileName = ", залишки МЦ станом на " & Date
-    WbNew.Worksheets(1).Range("A3") = fileName
+    wbNew.Worksheets(1).Range("A3") = fileName
 
     Application.DisplayAlerts = False
-    WbNew.SaveAs fileName:=ThisWorkbook.Path & Application.PathSeparator & _
-        CleanFileName(WbNew.Worksheets(1).Range("selectedPeople").value & _
+    wbNew.SaveAs fileName:=ThisWorkbook.Path & Application.PathSeparator & _
+        CleanFileName(wbNew.Worksheets(1).Range("selectedPeople").value & _
         fileName & ".xlsx"), FileFormat:=xlOpenXMLWorkbook
     Application.DisplayAlerts = True
-    WbNew.Close SaveChanges:=False
-    Set WbNew = Nothing
+    wbNew.Close SaveChanges:=False
+    Set wbNew = Nothing
 
     MsgBox "Файл з залишками матеріальних цінностей збережений у тій же папці, де файл бази даних", vbInformation, ThisWorkbook.Path
     Exit Sub
 
 ErrHandler:
-    If Not WbNew Is Nothing Then
+    If Not wbNew Is Nothing Then
         On Error Resume Next
-        WbNew.Close SaveChanges:=False
-        Set WbNew = Nothing
+        wbNew.Close SaveChanges:=False
+        Set wbNew = Nothing
         On Error GoTo 0
     End If
     Application.DisplayAlerts = True

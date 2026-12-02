@@ -43,7 +43,7 @@ End Property
          Set .SearchTextBox = Me.TextBox1
 
 '       Settings
-         .MaxRows = 20 ' set the number of items to be displayed
+         .maxRows = 20 ' set the number of items to be displayed
          .ShowAllMatches = True ' to show all the matches
          .CompareMethod = vbTextCompare ' use vbBinaryCompare for case sensitivity
      End With

@@ -608,8 +608,7 @@ Dim tbActual As ListObject
 
                     
                 Next InvRow
-                
-   Case "Inv440_25"
+       Case "Inv440_25"
 
         Number = Trim(CStr(wsActualDoc.Range("NumberInv440_25").value))
 
@@ -623,6 +622,7 @@ Dim tbActual As ListObject
         End If
         On Error GoTo 0
 
+        ' Зчитуємо номер без префіксу (clearNumberInv440_25)
         NumberClear = ""
         On Error Resume Next
         NumberClear = Trim$(CStr(wsActualDoc.Range("clearNumberInv440_25").value))
@@ -645,6 +645,7 @@ Dim tbActual As ListObject
         Service = Trim$(CStr(wsActualDoc.Range("ServiceInv440_25").value))
         On Error GoTo 0
 
+        ' Зчитуємо вид операції з клітинки C13
         Dim opKindInv As String
         opKindInv = LCase$(Trim$(CStr(wsActualDoc.Range("C13").value)))
 
@@ -669,81 +670,77 @@ Dim tbActual As ListObject
         If tbActual.DataBodyRange Is Nothing Then GoTo nextDoc
 
         ArrSizeX = tbAllData.ListColumns.count
-        ArrSizeY = 0
-        For Each DocRow In tbActual.DataBodyRange.Rows
-            If Len(Trim$(CStr(wsActualDoc.Cells(DocRow.Row, 2).value))) > 0 Then
-                ArrSizeY = ArrSizeY + 1
-            End If
-        Next DocRow
-        If ArrSizeY = 0 Then GoTo nextDoc
-
+        ArrSizeY = tbActual.DataBodyRange.Rows.count
         ReDim ArrDoc(1 To ArrSizeY, 1 To ArrSizeX)
 
         arrRow = 1
         For Each DocRow In tbActual.DataBodyRange.Rows
-            NameThings = Trim$(CStr(wsActualDoc.Cells(DocRow.Row, 2).value))
-            If Len(NameThings) > 0 Then
-                ItemNumber = Trim$(CStr(wsActualDoc.Cells(DocRow.Row, 3).value))
-                MensureThings = Trim$(CStr(wsActualDoc.Cells(DocRow.Row, 4).value))
-                СategoryThings = Trim$(CStr(wsActualDoc.Cells(DocRow.Row, 5).value))
-                price = wsActualDoc.Cells(DocRow.Row, 6).value
-                QuantityThings = wsActualDoc.Cells(DocRow.Row, 7).value
-                note = Trim$(CStr(wsActualDoc.Cells(DocRow.Row, 10).value))      ' Колонка J (10) -> База P (16)
-                СategoryThingsTo = Trim$(CStr(wsActualDoc.Cells(DocRow.Row, 11).value))
-                Note2 = Trim$(CStr(wsActualDoc.Cells(DocRow.Row, 13).value))     ' Колонка M (13) -> База W (23, Походження)
-                Note3 = Trim$(CStr(wsActualDoc.Cells(DocRow.Row, 14).value))     ' Колонка N (14) -> База X (24, Субрахунок)
+            NameThings = wsActualDoc.Cells(DocRow.Row, 2).value
+            ItemNumber = wsActualDoc.Cells(DocRow.Row, 3).value
+            MensureThings = wsActualDoc.Cells(DocRow.Row, 4).value
+            СategoryThings = wsActualDoc.Cells(DocRow.Row, 5).value
+            price = wsActualDoc.Cells(DocRow.Row, 6).value
+            QuantityThings = wsActualDoc.Cells(DocRow.Row, 7).value
+            note = wsActualDoc.Cells(DocRow.Row, 10).value
+            СategoryThingsTo = wsActualDoc.Cells(DocRow.Row, 11).value
+            Note1 = ContentAdd
+            Note2 = wsActualDoc.Cells(DocRow.Row, 13).value
+            Note3 = wsActualDoc.Cells(DocRow.Row, 14).value
 
-                ArrDoc(arrRow, 1) = InputDate
-                ArrDoc(arrRow, 2) = NameThings
-                ArrDoc(arrRow, 3) = ""
-                ArrDoc(arrRow, 4) = MensureThings
-                ArrDoc(arrRow, 5) = СategoryThings
+            ArrDoc(arrRow, 1) = InputDate
+            ArrDoc(arrRow, 2) = NameThings
+            ArrDoc(arrRow, 3) = ""
+            ArrDoc(arrRow, 4) = MensureThings
+            ArrDoc(arrRow, 5) = СategoryThings
 
-                If opKindInv = "переміщення" Then
-                    ArrDoc(arrRow, 6) = QuantityThings
-                    ArrDoc(arrRow, 7) = ""
-                    ArrDoc(arrRow, 22) = "надійшло з інших в/ч (підрозділів)"
-                    ArrDoc(arrRow, 26) = "внутрішнє переміщення"
-                ElseIf opKindInv = "внутрішнє переміщення" Then
+            ' Розподіл кількості залежно від C13 або Content
+            If opKindInv = "переміщення" Then
+                ' Повернення на склад: кількість у Надійшло (F, колонка 6), G порожня
+                ArrDoc(arrRow, 6) = QuantityThings
+                ArrDoc(arrRow, 7) = ""
+                ArrDoc(arrRow, 22) = "надійшло з інших в/ч (підрозділів)"
+                ArrDoc(arrRow, 26) = "внутрішнє переміщення"
+            ElseIf opKindInv = "внутрішнє переміщення" Then
+                ' Видача зі складу: F порожня, кількість у Вибуло (G, колонка 7)
+                ArrDoc(arrRow, 6) = ""
+                ArrDoc(arrRow, 7) = QuantityThings
+                ArrDoc(arrRow, 22) = "передано до інших в/ч (підрозділів)"
+                ArrDoc(arrRow, 26) = "внутрішнє переміщення"
+            Else
+                ' Резервна логіка для старих накладних
+                If Content = "вибуття" Or Content = "внутрішнє переміщення" Then
                     ArrDoc(arrRow, 6) = ""
                     ArrDoc(arrRow, 7) = QuantityThings
-                    ArrDoc(arrRow, 22) = "передано до інших в/ч (підрозділів)"
-                    ArrDoc(arrRow, 26) = "внутрішнє переміщення"
                 Else
-                    If Content = "вибуття" Or Content = "внутрішнє переміщення" Then
-                        ArrDoc(arrRow, 6) = ""
-                        ArrDoc(arrRow, 7) = QuantityThings
-                    Else
-                        ArrDoc(arrRow, 6) = QuantityThings
-                        ArrDoc(arrRow, 7) = ""
-                    End If
-                    ArrDoc(arrRow, 22) = ContentAdd
-                    ArrDoc(arrRow, 26) = Content
+                    ArrDoc(arrRow, 6) = QuantityThings
+                    ArrDoc(arrRow, 7) = ""
                 End If
-
-                ArrDoc(arrRow, 8) = FromUnit
-                ArrDoc(arrRow, 9) = toUnit
-                ArrDoc(arrRow, 10) = fromMRP
-                ArrDoc(arrRow, 11) = toMRP
-                ArrDoc(arrRow, 12) = NumberBasis
-                ArrDoc(arrRow, 13) = DateDoc
-                ArrDoc(arrRow, 14) = Number
-                ArrDoc(arrRow, 15) = NumberClear
-                ArrDoc(arrRow, 16) = note       ' Колонка P ("Примітка" / "Серійний номер")
-                ArrDoc(arrRow, 17) = Executor
-                ArrDoc(arrRow, 18) = ItemNumber
-                ArrDoc(arrRow, 19) = ""
-                ArrDoc(arrRow, 20) = price
-                ArrDoc(arrRow, 21) = Service
-                ArrDoc(arrRow, 23) = Note2      ' Колонка W ("Походження")
-                ArrDoc(arrRow, 24) = Note3      ' Колонка X ("Субрахунок")
-                ArrDoc(arrRow, 25) = typeDoc
-                ArrDoc(arrRow, 27) = СategoryThingsTo
-
-                arrRow = arrRow + 1
+                ArrDoc(arrRow, 22) = ContentAdd
+                ArrDoc(arrRow, 26) = Content
             End If
+
+            ArrDoc(arrRow, 8) = FromUnit
+            ArrDoc(arrRow, 9) = toUnit
+            ArrDoc(arrRow, 10) = fromMRP
+            ArrDoc(arrRow, 11) = toMRP
+            ArrDoc(arrRow, 12) = NumberBasis
+            ArrDoc(arrRow, 13) = DateDoc
+            ArrDoc(arrRow, 14) = Number
+            ArrDoc(arrRow, 15) = NumberClear
+            ArrDoc(arrRow, 16) = note
+            ArrDoc(arrRow, 17) = Executor
+            ArrDoc(arrRow, 18) = ItemNumber
+            ArrDoc(arrRow, 19) = ""
+            ArrDoc(arrRow, 20) = price
+            ArrDoc(arrRow, 21) = Service
+            ArrDoc(arrRow, 23) = Note2
+            ArrDoc(arrRow, 24) = Note3
+            ArrDoc(arrRow, 25) = typeDoc
+            ArrDoc(arrRow, 27) = СategoryThingsTo
+
+            arrRow = arrRow + 1
         Next DocRow
-        
+
    Case "FA440_23"
 
        

@@ -57,7 +57,7 @@ Public Sub UpdateResiduseDetailed2()
 
     ReDim unitArray(1 To dictUnits.count, 1 To 1)
     i = 1
-    For Each unitKey In dictUnits.keys
+    For Each unitKey In dictUnits.Keys
         unitArray(i, 1) = unitKey
         i = i + 1
     Next unitKey
@@ -362,7 +362,7 @@ NextRow:
     counter = 0
     If nOut > 0 Then
         ReDim out(1 To nOut, 1 To 16)
-        allKeys = dict.keys
+        allKeys = dict.Keys
 
         For k = 0 To nOut - 1
             parts = Split(allKeys(k), RES_SEP)
@@ -480,22 +480,22 @@ End Sub
 Public Sub SaveResiduseOneUnit2()
     ThisWorkbook.Sheets("Довідка по підрозділу 2.0").Copy
 
-    Dim WbNew As Workbook
+    Dim wbNew As Workbook
     Dim shp As Shape
     Dim fileName As String
 
-    Set WbNew = ActiveWorkbook
-    For Each shp In WbNew.Worksheets(1).Shapes
+    Set wbNew = ActiveWorkbook
+    For Each shp In wbNew.Worksheets(1).Shapes
         shp.Delete
     Next shp
 
     fileName = ", залишки МЦ станом на " & Date
-    WbNew.Worksheets(1).Range("A3").value = fileName
+    wbNew.Worksheets(1).Range("A3").value = fileName
 
     Application.DisplayAlerts = False
-    WbNew.SaveAs _
+    wbNew.SaveAs _
         fileName:=ThisWorkbook.Path & Application.PathSeparator & _
-                  CleanFileName(WbNew.Worksheets(1).Range("selectedUnit").value & _
+                  CleanFileName(wbNew.Worksheets(1).Range("selectedUnit").value & _
                   fileName & ".xlsx"), _
         FileFormat:=xlOpenXMLWorkbook
     Application.DisplayAlerts = True

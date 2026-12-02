@@ -149,7 +149,7 @@ End Property
 'End Property
 
 ' The number of rows that will be visible in the listbox
-Public Property Let MaxRows(ByVal value As Long)
+Public Property Let maxRows(ByVal value As Long)
     m_maxRows = value
     Call FilterListBox
 End Property

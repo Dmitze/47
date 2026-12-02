@@ -53,7 +53,7 @@ Sub CreateAdd14OneTroop()
     wsTroops.Range("A1:A" & wsTroops.Rows.count).ClearContents ' Очистити перед вставкою
 
     Dim unitKey As Variant
-    For Each unitKey In dictUnits.Keys
+    For Each unitKey In dictUnits.keys
         wsTroops.Cells(k, 1).value = unitKey
         k = k + 1
     Next unitKey

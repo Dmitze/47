@@ -1,5 +1,6 @@
 Attribute VB_Name = "UniversalImport"
 Sub UnivImport()
+    On Error GoTo ErrHandler
 
 
 Dim wbAllData As Workbook
@@ -31,9 +32,6 @@ On Error GoTo 0
 '====3.9.18====
 
 
-Application.AskToUpdateLinks = False
-Application.DisplayAlerts = False
-
 Dim sFolder As String, sFiles As String
 
 With Application.FileDialog(msoFileDialogFolderPicker)
@@ -42,10 +40,15 @@ With Application.FileDialog(msoFileDialogFolderPicker)
 
 End With
 
+    Application.AskToUpdateLinks = False
+    Application.DisplayAlerts = False
+    Application.ScreenUpdating = False
+
     sFolder = sFolder & IIf(Right(sFolder, 1) = Application.PathSeparator, "", Application.PathSeparator)
     sFiles = Dir(sFolder & "*.xls*")
     
     Do While sFiles <> "" 'цикл по файлах
+    If Left$(sFiles, 2) = "+ " Or Left$(sFiles, 2) = "~$" Then GoTo nextFile
     'Відкриваємо книгу
     Workbooks.Open sFolder & sFiles
     
@@ -605,130 +608,143 @@ Dim tbActual As ListObject
 
                     
                 Next InvRow
-       Case "Inv440_25"
-       
-       Number = Trim(wsActualDoc.Range("NumberInv440_25").value)
-       
-       On Error Resume Next
-            
-                DocExist = FindValue(Number, RangeToSearch)
                 
-                If DocExist Then
-                    
-                    msgExist = MsgBox("Документ: " & Number & " вже рознесений в таблицю. Все одно рознести?", vbYesNo, "Документ з таким номером є в базі")
-                        
-                        If msgExist = 7 Then
-                            GoTo nextDoc
-                        End If
-                        
-                End If
+   Case "Inv440_25"
+
+        Number = Trim(CStr(wsActualDoc.Range("NumberInv440_25").value))
+
+        On Error Resume Next
+        DocExist = FindValue(Number, RangeToSearch)
+        If DocExist Then
+            msgExist = MsgBox("Документ: " & Number & " вже рознесений в таблицю. Все одно рознести?", vbYesNo, "Документ з таким номером є в базі")
+            If msgExist = 7 Then
+                GoTo nextDoc
+            End If
+        End If
         On Error GoTo 0
-       
-       Service = Trim(wsActualDoc.Range("ServiceInv440_25"))
-                
-       Content = Trim(wsActualDoc.Range("ContentInv440_25"))
-       'додатковий тип операції, для донесення
-        ContentAdd = Trim(wsActualDoc.Range("ContentInvAdd440_25"))
-                
-       typeDoc = Trim(wsActualDoc.Range("typeDocInv440_25"))
-       
-       InputDate = Date 'дата введення
-                Executor = wsActualDoc.Range("ExecutorInv440_25") ' виконавець (якщо тут помилка, скоріше всього клітинці
-                'не присвоєне ім'я Exsecutor. Скопіювати Exsecutor, вставити в назву клітинки з виконавцем, натиснути Enter
-                FromUnit = Trim(wsActualDoc.Range("FromUnitInv440_25")) 'відправник
-                
-                toUnit = Trim(wsActualDoc.Range("toUnitInv440_25")) 'одержувач
 
-                On Error Resume Next
-                fromMRP = Trim(wsActualDoc.Range("MRPInv440_25"))
-                On Error GoTo 0
-                toMRP = Trim(wsActualDoc.Range("MRPToInv440_25"))
-                
+        NumberClear = ""
+        On Error Resume Next
+        NumberClear = Trim$(CStr(wsActualDoc.Range("clearNumberInv440_25").value))
+        On Error GoTo 0
+        If Len(NumberClear) = 0 Then
+            Dim sTmpNum As String, chPos As Long, bufNum As String
+            sTmpNum = Trim$(Number)
+            bufNum = ""
+            For chPos = 1 To Len(sTmpNum)
+                If Mid$(sTmpNum, chPos, 1) Like "#" Then
+                    bufNum = bufNum & Mid$(sTmpNum, chPos, 1)
+                Else
+                    If Len(bufNum) > 0 Then Exit For
+                End If
+            Next chPos
+            NumberClear = bufNum
+        End If
 
-                DateDoc = wsActualDoc.Range("DateInv440_25") 'дата документа
-                NumberBasis = wsActualDoc.Range("basis440_25")
-            
-            
-            
-            Set tbActual = wsActualDoc.ListObjects("tbInv440_25")
-            
-          
-                ArrSizeX = tbAllData.ListColumns.count
-                ArrSizeY = 0
-                
-                            
-                        ArrSizeY = tbActual.DataBodyRange.Rows.count
-                            
-                            
-                            ReDim ArrDoc(1 To ArrSizeY, 1 To ArrSizeX)
-                            
-                            
-                arrRow = 1 ' лічильник рядків масиву
-                 
-                For Each DocRow In tbActual.DataBodyRange.Rows
-                wsActualDoc.Activate
-'                    If InvRow.value <> "" Then
-                    
-                          NameThings = Cells(DocRow.Row, 2).value     'найменування
-                          MensureThings = Cells(DocRow.Row, 4).value 'одиниця вимцру
-                          
-                          QuantityThings = Cells(DocRow.Row, 7).value 'кількість
-                          ItemNumber = Cells(DocRow.Row, 3).value 'номенклатурний номер
-'                          NumberBasis = Cells(DocRow.Row, 8).value 'підстава для списання
-                          price = Cells(DocRow.Row, 6).value 'ціна
-                          note = Cells(DocRow.Row, 10).value
-                          Note1 = ContentAdd
-                          Note2 = Cells(DocRow.Row, 13).value
-                          Note3 = Cells(DocRow.Row, 14).value
-                         
-                          
-                          СategoryThings = Cells(DocRow.Row, 5).value 'додаткове поле
-                          СategoryThingsTo = Cells(DocRow.Row, 11).value 'додаткове поле
-                           
-                           ArrDoc(arrRow, 1) = InputDate
-                           ArrDoc(arrRow, 2) = NameThings
-                           ArrDoc(arrRow, 4) = MensureThings
-                           ArrDoc(arrRow, 5) = СategoryThings
-                           
-                           If Content = "вибуття" Or Content = "внутрішнє переміщення" Then
-                                ArrDoc(arrRow, 7) = QuantityThings
-                                
-                           Else
-                                ArrDoc(arrRow, 6) = QuantityThings
-                           End If
-'
-                           ArrDoc(arrRow, 8) = FromUnit
-                           ArrDoc(arrRow, 9) = toUnit
-                           ArrDoc(arrRow, 10) = fromMRP
-                           ArrDoc(arrRow, 11) = toMRP
-                           ArrDoc(arrRow, 12) = NumberBasis
-                           ArrDoc(arrRow, 13) = DateDoc
-                           ArrDoc(arrRow, 14) = Number
-                           ArrDoc(arrRow, 15) = NumberClear
-                           ArrDoc(arrRow, 16) = note
-                           
-                           ArrDoc(arrRow, 17) = Executor
-                           ArrDoc(arrRow, 18) = ItemNumber
-                           
-'                           ArrDoc(arrRow, 19) = TimeInv
-                           ArrDoc(arrRow, 20) = price
-                           ArrDoc(arrRow, 21) = Service
-                                                      
-                           ArrDoc(arrRow, 22) = Note1
-                           ArrDoc(arrRow, 23) = Note2
-                           ArrDoc(arrRow, 24) = Note3
-                           ArrDoc(arrRow, 25) = typeDoc
-                           ArrDoc(arrRow, 26) = Content
-                           ArrDoc(arrRow, 27) = СategoryThingsTo
-                           
-                        arrRow = arrRow + 1
-'                    End If
-  
-                    
-                Next DocRow
-                
-  '========================================================================
-  Case "FA440_23"
+        On Error Resume Next
+        Service = Trim$(CStr(wsActualDoc.Range("ServiceInv440_25").value))
+        On Error GoTo 0
+
+        Dim opKindInv As String
+        opKindInv = LCase$(Trim$(CStr(wsActualDoc.Range("C13").value)))
+
+        Content = Trim$(CStr(wsActualDoc.Range("ContentInv440_25").value))
+        ContentAdd = Trim$(CStr(wsActualDoc.Range("ContentInvAdd440_25").value))
+        typeDoc = Trim$(CStr(wsActualDoc.Range("typeDocInv440_25").value))
+        If Len(typeDoc) = 0 Then typeDoc = "Накладна"
+
+        InputDate = Date
+        Executor = wsActualDoc.Range("ExecutorInv440_25").value
+        FromUnit = Trim$(CStr(wsActualDoc.Range("FromUnitInv440_25").value))
+        toUnit = Trim$(CStr(wsActualDoc.Range("toUnitInv440_25").value))
+
+        On Error Resume Next
+        fromMRP = Trim$(CStr(wsActualDoc.Range("MRPInv440_25").value))
+        toMRP = Trim$(CStr(wsActualDoc.Range("MRPToInv440_25").value))
+        DateDoc = wsActualDoc.Range("DateInv440_25").value
+        NumberBasis = wsActualDoc.Range("basis440_25").value
+        On Error GoTo 0
+
+        Set tbActual = wsActualDoc.ListObjects("tbInv440_25")
+        If tbActual.DataBodyRange Is Nothing Then GoTo nextDoc
+
+        ArrSizeX = tbAllData.ListColumns.count
+        ArrSizeY = 0
+        For Each DocRow In tbActual.DataBodyRange.Rows
+            If Len(Trim$(CStr(wsActualDoc.Cells(DocRow.Row, 2).value))) > 0 Then
+                ArrSizeY = ArrSizeY + 1
+            End If
+        Next DocRow
+        If ArrSizeY = 0 Then GoTo nextDoc
+
+        ReDim ArrDoc(1 To ArrSizeY, 1 To ArrSizeX)
+
+        arrRow = 1
+        For Each DocRow In tbActual.DataBodyRange.Rows
+            NameThings = Trim$(CStr(wsActualDoc.Cells(DocRow.Row, 2).value))
+            If Len(NameThings) > 0 Then
+                ItemNumber = Trim$(CStr(wsActualDoc.Cells(DocRow.Row, 3).value))
+                MensureThings = Trim$(CStr(wsActualDoc.Cells(DocRow.Row, 4).value))
+                СategoryThings = Trim$(CStr(wsActualDoc.Cells(DocRow.Row, 5).value))
+                price = wsActualDoc.Cells(DocRow.Row, 6).value
+                QuantityThings = wsActualDoc.Cells(DocRow.Row, 7).value
+                note = Trim$(CStr(wsActualDoc.Cells(DocRow.Row, 10).value))      ' Колонка J (10) -> База P (16)
+                СategoryThingsTo = Trim$(CStr(wsActualDoc.Cells(DocRow.Row, 11).value))
+                Note2 = Trim$(CStr(wsActualDoc.Cells(DocRow.Row, 13).value))     ' Колонка M (13) -> База W (23, Походження)
+                Note3 = Trim$(CStr(wsActualDoc.Cells(DocRow.Row, 14).value))     ' Колонка N (14) -> База X (24, Субрахунок)
+
+                ArrDoc(arrRow, 1) = InputDate
+                ArrDoc(arrRow, 2) = NameThings
+                ArrDoc(arrRow, 3) = ""
+                ArrDoc(arrRow, 4) = MensureThings
+                ArrDoc(arrRow, 5) = СategoryThings
+
+                If opKindInv = "переміщення" Then
+                    ArrDoc(arrRow, 6) = QuantityThings
+                    ArrDoc(arrRow, 7) = ""
+                    ArrDoc(arrRow, 22) = "надійшло з інших в/ч (підрозділів)"
+                    ArrDoc(arrRow, 26) = "внутрішнє переміщення"
+                ElseIf opKindInv = "внутрішнє переміщення" Then
+                    ArrDoc(arrRow, 6) = ""
+                    ArrDoc(arrRow, 7) = QuantityThings
+                    ArrDoc(arrRow, 22) = "передано до інших в/ч (підрозділів)"
+                    ArrDoc(arrRow, 26) = "внутрішнє переміщення"
+                Else
+                    If Content = "вибуття" Or Content = "внутрішнє переміщення" Then
+                        ArrDoc(arrRow, 6) = ""
+                        ArrDoc(arrRow, 7) = QuantityThings
+                    Else
+                        ArrDoc(arrRow, 6) = QuantityThings
+                        ArrDoc(arrRow, 7) = ""
+                    End If
+                    ArrDoc(arrRow, 22) = ContentAdd
+                    ArrDoc(arrRow, 26) = Content
+                End If
+
+                ArrDoc(arrRow, 8) = FromUnit
+                ArrDoc(arrRow, 9) = toUnit
+                ArrDoc(arrRow, 10) = fromMRP
+                ArrDoc(arrRow, 11) = toMRP
+                ArrDoc(arrRow, 12) = NumberBasis
+                ArrDoc(arrRow, 13) = DateDoc
+                ArrDoc(arrRow, 14) = Number
+                ArrDoc(arrRow, 15) = NumberClear
+                ArrDoc(arrRow, 16) = note       ' Колонка P ("Примітка" / "Серійний номер")
+                ArrDoc(arrRow, 17) = Executor
+                ArrDoc(arrRow, 18) = ItemNumber
+                ArrDoc(arrRow, 19) = ""
+                ArrDoc(arrRow, 20) = price
+                ArrDoc(arrRow, 21) = Service
+                ArrDoc(arrRow, 23) = Note2      ' Колонка W ("Походження")
+                ArrDoc(arrRow, 24) = Note3      ' Колонка X ("Субрахунок")
+                ArrDoc(arrRow, 25) = typeDoc
+                ArrDoc(arrRow, 27) = СategoryThingsTo
+
+                arrRow = arrRow + 1
+            End If
+        Next DocRow
+        
+   Case "FA440_23"
 
        
        Number = Trim(wsActualDoc.Range("NumberFA440_23").value)
@@ -2197,6 +2213,9 @@ GoTo nextDoc:
                 
     '+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     
+       Case Else
+        GoTo nextDoc
+
    End Select
    
 
@@ -2223,7 +2242,9 @@ wsAllData.Activate
 nextDoc:
 
 wbActualDoc.Close False
-sFiles = Dir
+
+nextFile:
+    sFiles = Dir
 
 Loop 'цикл по файлах
 
@@ -2234,5 +2255,19 @@ MsgBox "Документи внесені в базу! Рекомендовано оновити залишки", , "Імпортовано
 
 Call UpdateResiduseDetailedAll
 
+CleanExit:
+    On Error Resume Next
+    If Not wbActualDoc Is Nothing Then
+        wbActualDoc.Close False
+        Set wbActualDoc = Nothing
+    End If
+    Application.AskToUpdateLinks = True
+    Application.DisplayAlerts = True
+    Application.ScreenUpdating = True
+    Exit Sub
+
+ErrHandler:
+    MsgBox "Помилка під час імпорту файлів: " & Err.Description, vbCritical, "Помилка імпорту"
+    Resume CleanExit
 End Sub
 

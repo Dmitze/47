@@ -99,7 +99,7 @@ Sub MoveUnitGoods()
     Dim unitKey As Variant
     ReDim unitArr(1 To dictUnits.count, 1 To 1)
     i = 1
-    For Each unitKey In dictUnits.Keys
+    For Each unitKey In dictUnits.keys
         unitArr(i, 1) = unitKey
         i = i + 1
     Next unitKey

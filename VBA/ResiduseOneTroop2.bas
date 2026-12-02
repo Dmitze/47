@@ -57,7 +57,7 @@ Public Sub UpdateResiduseDetailed2()
 
     ReDim unitArray(1 To dictUnits.count, 1 To 1)
     i = 1
-    For Each unitKey In dictUnits.Keys
+    For Each unitKey In dictUnits.keys
         unitArray(i, 1) = unitKey
         i = i + 1
     Next unitKey
@@ -362,7 +362,7 @@ NextRow:
     counter = 0
     If nOut > 0 Then
         ReDim out(1 To nOut, 1 To 16)
-        allKeys = dict.Keys
+        allKeys = dict.keys
 
         For k = 0 To nOut - 1
             parts = Split(allKeys(k), RES_SEP)

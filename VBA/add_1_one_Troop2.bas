@@ -220,7 +220,7 @@ Public Sub CreateAddOneForAllTroops()
         GoTo SafeExit
     End If
 
-    For Each unitKey In dictUnits.Keys
+    For Each unitKey In dictUnits.keys
 
         Add1_BuildMVORowGroupsForUnit _
             wsResiduse, _
@@ -345,7 +345,7 @@ Public Sub CreateAddOneFromCurrentResiduse()
     totalUnits = dictUnits.count
     totalFiles = 0
 
-    For Each unitKey In dictUnits.Keys
+    For Each unitKey In dictUnits.keys
 
         Add1_BuildMVORowGroupsForUnit _
             wsResiduse, _
@@ -411,7 +411,7 @@ Public Sub CreateAddOneFromCurrentResiduse()
     createdCount = 0
     skippedUnits = 0
 
-    For Each unitKey In dictUnits.Keys
+    For Each unitKey In dictUnits.keys
 
         'Знову формуємо групи МВО, але ВИКЛЮЧНО
         'з тих рядків, які зараз реально є в довідці.
@@ -519,7 +519,7 @@ Private Function Add1_SelectUnit(ByRef selectedUnit As String) As Boolean
     ReDim unitArray(1 To dictUnits.count, 1 To 1)
 
     i = 1
-    For Each unitKey In dictUnits.Keys
+    For Each unitKey In dictUnits.keys
         unitArray(i, 1) = unitKey
         i = i + 1
     Next unitKey
@@ -763,7 +763,7 @@ Private Sub Add1_SaveOneUnitByMVO( _
     'Кожен УСПІШНО створений окремий файл отримує наступний номер.
     currentReportNumber = Add1_GetCurrentReportNumber()
 
-    For Each mvoKey In dictGroups.Keys
+    For Each mvoKey In dictGroups.keys
 
         mvoDisplay = CStr(dictMvoNames(mvoKey))
         Set rowsForMVO = dictGroups(mvoKey)
@@ -950,7 +950,7 @@ Private Function Add1_SaveAllModeUnitByMVO( _
         MkDir battalionFolderPath
     End If
 
-    For Each mvoKey In dictGroups.Keys
+    For Each mvoKey In dictGroups.keys
 
         mvoDisplay = CStr(dictMvoNames(mvoKey))
         Set rowsForMVO = dictGroups(mvoKey)
@@ -1165,7 +1165,7 @@ Private Sub Add1_FillFromExactRows( _
     '---------------------------------------------------------------------------
     counter = 0
 
-    For Each itemKey In dictItems.Keys
+    For Each itemKey In dictItems.keys
 
         a = dictItems(itemKey)
         parts = Split(CStr(itemKey), KEY_SEP)
@@ -2604,7 +2604,7 @@ Private Function Add1N_DocsText(ByVal docs As Object) As String
     If cnt > 0 Then
         ReDim typeKeys(0 To cnt - 1)
         i = 0
-        For Each tk In grp.Keys
+        For Each tk In grp.keys
             typeKeys(i) = CStr(tk)
             i = i + 1
         Next tk

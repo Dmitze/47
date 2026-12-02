@@ -160,7 +160,7 @@ Function GetSelectedRowsArrayCell()
         
     Next cell
     
-    GetSelectedRowsArrayCell = dict.Keys
+    GetSelectedRowsArrayCell = dict.keys
 
 End Function
 

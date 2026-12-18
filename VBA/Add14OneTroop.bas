@@ -2,7 +2,10 @@ Attribute VB_Name = "Add14OneTroop"
 
 
 ' ЗМІНИ: (1) рядки сортуються: рік накладної -> номер накладної (за числом) -> дата;
-'        (2) після формування показується підсумок і попередження про від'ємний залишок.
+'        (2) виправлено перенесення залишків (перевірка рядка 20 з позначкою "становить");
+'        (3) виправлено облік повернень на склад (пріоритет колонки F "Надійшло" при поверненні);
+'        (4) додано наскрізний підсумковий перерахунок колонок залишку;
+'        (5) після формування показується підсумок і попередження про від'ємний залишок.
 
 Private ot14Year() As Long
 Private ot14Num() As Double
@@ -53,7 +56,7 @@ Sub CreateAdd14OneTroop()
     wsTroops.Range("A1:A" & wsTroops.Rows.count).ClearContents ' Очистити перед вставкою
 
     Dim unitKey As Variant
-    For Each unitKey In dictUnits.Keys
+    For Each unitKey In dictUnits.keys
         wsTroops.Cells(k, 1).value = unitKey
         k = k + 1
     Next unitKey
@@ -166,6 +169,8 @@ Sub CreateAdd14OneTroop()
     Set CopyRange1 = wsAdd13.Range(wsAdd13.Cells(13, 6), wsAdd13.Cells(22, 8))
 
     Dim n As Long
+    Dim pct As Single
+
     For n = LBound(filteredData) + 1 To UBound(filteredData)
 
         Dim Document As String
@@ -209,32 +214,27 @@ Sub CreateAdd14OneTroop()
 
         '===========================================================================
         ' ВИЗНАЧЕННЯ КІЛЬКОСТІ ОПЕРАЦІЇ:
-        ' - При видачі (зі складу в підрозділ) кількість зазвичай у колонці G (Вибуло).
-        ' - При поверненні (з підрозділу на склад) кількість зазвичай у колонці F (Надійшло).
-        ' - Беремо ненульове значення з QtyOut або QtyIn.
+        ' - Сценарій А: Видача зі складу в підрозділ -> пріоритет QtyOut (G), інакше QtyIn (F)
+        ' - Сценарій Б: Повернення з підрозділу на склад -> пріоритет QtyIn (F), інакше QtyOut (G)
         '===========================================================================
         Dim qIn As Double, qOut As Double, opQty As Double
-        qIn = 0#: qOut = 0#
-        If IsNumeric(filteredData(n, 6)) Then qIn = CDbl(filteredData(n, 6))
-        If IsNumeric(filteredData(n, 7)) Then qOut = CDbl(filteredData(n, 7))
+        qIn = OT14SafeNum(filteredData(n, 6))
+        qOut = OT14SafeNum(filteredData(n, 7))
 
-        If qOut > 0 Then
-            opQty = qOut
-        ElseIf qIn > 0 Then
-            opQty = qIn
-        Else
-            opQty = 0#
+        If isIncoming Then
+            If qOut > 0 Then opQty = qOut Else opQty = qIn
+        ElseIf isOutgoing Then
+            If qIn > 0 Then opQty = qIn Else opQty = qOut
         End If
 
-        If opQty = 0# Then GoTo NextRow
+        If opQty <= 0# Then GoTo NextRow
 
         ' Дані про товар
         Dim name As String, Nomenclature As String, unit As String, price As Double
         name = Trim(CStr(filteredData(n, 2)))
         Nomenclature = Trim(CStr(filteredData(n, 18)))
         unit = Trim(CStr(filteredData(n, 4)))
-        price = 0#
-        If IsNumeric(filteredData(n, 20)) Then price = CDbl(filteredData(n, 20))
+        price = OT14SafeNum(filteredData(n, 20))
 
         Dim generalInfo As String
         generalInfo = name & Nomenclature & unit & price
@@ -251,8 +251,8 @@ Sub CreateAdd14OneTroop()
         End If
 
         ' Перевірка, чи є вже рядок для цього документа
-        Dim t As Long, DocExist As Boolean, DocRow As Long
-        DocExist = False
+        Dim t As Long, docExist As Boolean, DocRow As Long
+        docExist = False
         DocRow = 0
 
         For t = 24 To lastRow13 - 1
@@ -260,14 +260,14 @@ Sub CreateAdd14OneTroop()
                CStr(wsAdd13.Cells(t, 3).value) = CStr(NumberDocument) And _
                wsAdd13.Cells(t, 4).value = DateDocument And _
                wsAdd13.Cells(t, 5).value = FromTo Then
-                DocExist = True
+                docExist = True
                 DocRow = t
                 Exit For
             End If
         Next t
 
         ' Якщо документа ще немає — додаємо новий рядок
-        If Not DocExist Then
+        If Not docExist Then
             With wsAdd13
                 .Cells(lastRow13, 1).value = filteredData(n, 1) ' дата внесення
                 .Cells(lastRow13, 2).value = Document           ' найменування документа
@@ -280,18 +280,19 @@ Sub CreateAdd14OneTroop()
             End With
 
             ' Переносимо залишок ("становить") з попереднього рядка для всіх існуючих майн
-            Dim cellTotal As Range
-            For Each cellTotal In wsAdd13.Rows(21).Cells
-                If cellTotal.Column > LastColumn Then Exit For
-                If InStr(1, cellTotal.value, "становить", vbTextCompare) > 0 Then
-                    wsAdd13.Cells(lastRow13, cellTotal.Column).value = wsAdd13.Cells(lastRow13 - 1, cellTotal.Column).value
+            ' Шапка показників розташована в рядку 20: [надійшло], [вибуло], [становить]
+            Dim cBal As Long
+            For cBal = 8 To LastColumn Step 3
+                If InStr(1, CStr(wsAdd13.Cells(20, cBal).value), "становить", vbTextCompare) > 0 Or _
+                   InStr(1, CStr(wsAdd13.Cells(21, cBal).value), "становить", vbTextCompare) > 0 Then
+                    wsAdd13.Cells(lastRow13, cBal).value = wsAdd13.Cells(lastRow13 - 1, cBal).value
                 End If
-            Next cellTotal
+            Next cBal
         End If
 
         ' Цільовий рядок для запису операції
         Dim rowTarget As Long
-        rowTarget = IIf(DocExist, DocRow, lastRow13)
+        rowTarget = IIf(docExist, DocRow, lastRow13)
 
         ' Перевіряємо, чи є вже стовпчики для цього майна
         Set foundCell = RngToSearchData.Find(generalInfo, LookIn:=xlValues, LookAt:=xlWhole)
@@ -328,59 +329,48 @@ Sub CreateAdd14OneTroop()
         End If
 
         '===========================================================================
-        ' РОЗРАХУНОК ТА ЗАПИС КІЛЬКОСТІ І ЗАЛИШКУ ДЛЯ ПІДРОЗДІЛУ
+        ' РОЗРАХУНОК ТА ЗАПИС КІЛЬКОСТІ ДЛЯ ПІДРОЗДІЛУ
         '===========================================================================
         Dim prevBal As Double, currBal As Double
         prevBal = 0#
         If rowTarget > 24 Then
-            If IsNumeric(wsAdd13.Cells(rowTarget - 1, colBal).value) Then
-                prevBal = CDbl(wsAdd13.Cells(rowTarget - 1, colBal).value)
-            End If
+            prevBal = OT14SafeNum(wsAdd13.Cells(rowTarget - 1, colBal).value)
         End If
 
         If isIncoming Then
             ' Сценарій А: НАДХОДЖЕННЯ В ПІДРОЗДІЛ (Видача зі складу)
-            ' Записуємо у колонку 1 ("надійшло")
-            wsAdd13.Cells(rowTarget, colIn).value = wsAdd13.Cells(rowTarget, colIn).value + opQty
+            wsAdd13.Cells(rowTarget, colIn).value = OT14SafeNum(wsAdd13.Cells(rowTarget, colIn).value) + opQty
         ElseIf isOutgoing Then
             ' Сценарій Б: ВИБУТТЯ З ПІДРОЗДІЛУ (Повернення на склад)
-            ' Записуємо у колонку 2 ("вибуло")
-            wsAdd13.Cells(rowTarget, colOut).value = wsAdd13.Cells(rowTarget, colOut).value + opQty
+            wsAdd13.Cells(rowTarget, colOut).value = OT14SafeNum(wsAdd13.Cells(rowTarget, colOut).value) + opQty
         End If
 
         Dim valIn As Double, valOut As Double
-        valIn = 0#: valOut = 0#
-        If IsNumeric(wsAdd13.Cells(rowTarget, colIn).value) Then valIn = CDbl(wsAdd13.Cells(rowTarget, colIn).value)
-        If IsNumeric(wsAdd13.Cells(rowTarget, colOut).value) Then valOut = CDbl(wsAdd13.Cells(rowTarget, colOut).value)
+        valIn = OT14SafeNum(wsAdd13.Cells(rowTarget, colIn).value)
+        valOut = OT14SafeNum(wsAdd13.Cells(rowTarget, colOut).value)
 
         currBal = prevBal + valIn - valOut
         wsAdd13.Cells(rowTarget, colBal).value = currBal
 
         ot14Done = ot14Done + 1
-        If currBal < -0.000001 Then
-            ot14NegCount = ot14NegCount + 1
-            If ot14NegCount <= 10 Then
-                ot14NegText = ot14NegText & name & ": накладна " & NumberDocument & " від " & _
-                              Format$(DateDocument, "dd.mm.yyyy") & ", залишок " & currBal & vbCrLf
-            End If
-        End If
 
         ' Якщо операція додана в існуючий рядок документа (DocExist = True),
         ' каскадно оновлюємо залишок для всіх наступних рядків
-        If DocExist Then
+        If docExist Then
             Dim rCas As Long, casIn As Double, casOut As Double, casBal As Double
+            Dim curMaxRow As Long
+            curMaxRow = wsAdd13.Cells(wsAdd13.Rows.count, "A").End(xlUp).Row
             casBal = currBal
-            For rCas = rowTarget + 1 To lastRow13
-                casIn = 0#: casOut = 0#
-                If IsNumeric(wsAdd13.Cells(rCas, colIn).value) Then casIn = CDbl(wsAdd13.Cells(rCas, colIn).value)
-                If IsNumeric(wsAdd13.Cells(rCas, colOut).value) Then casOut = CDbl(wsAdd13.Cells(rCas, colOut).value)
+            For rCas = rowTarget + 1 To curMaxRow
+                casIn = OT14SafeNum(wsAdd13.Cells(rCas, colIn).value)
+                casOut = OT14SafeNum(wsAdd13.Cells(rCas, colOut).value)
                 casBal = casBal + casIn - casOut
                 wsAdd13.Cells(rCas, colBal).value = casBal
             Next rCas
         End If
 
         ' Копіюємо стилі загальної інформації для нового рядка
-        If Not DocExist Then
+        If Not docExist Then
             wsAdd13.Range(wsAdd13.Cells(23, 1), wsAdd13.Cells(23, 11)).Copy
             wsAdd13.Range(wsAdd13.Cells(lastRow13, 1), wsAdd13.Cells(lastRow13, 11)).PasteSpecial Paste:=xlPasteFormats
         End If
@@ -388,8 +378,9 @@ Sub CreateAdd14OneTroop()
 NextRow:
         Set foundCell = Nothing
         nameExist = False
-        DocExist = False
-        Call ProgressBar.Progress(n / UBound(filteredData) * 100)
+        docExist = False
+        pct = CSng(n / UBound(filteredData) * 100)
+        Call ProgressBar.Progress(pct)
 
     Next n
 
@@ -401,6 +392,36 @@ NextRow:
     If LastColumnFinal >= 9 And lastRow13 >= 24 Then
         wsAdd13.Range(wsAdd13.Cells(23, 6), wsAdd13.Cells(23, 8)).Copy
         wsAdd13.Range(wsAdd13.Cells(23, 9), wsAdd13.Cells(lastRow13, LastColumnFinal)).PasteSpecial Paste:=xlPasteFormats
+    End If
+
+    '===========================================================================
+    ' ГАРАНТОВАНИЙ НАСКРІЗНИЙ ПЕРЕРАХУНОК ЗАЛИШКІВ "СТАНОВИТЬ" (Вимога 4)
+    ' Протягуємо коректні числові залишки від першого до останнього рядка
+    '===========================================================================
+    Dim colIdx As Long, rIdx As Long
+    Dim maxDataRow As Long
+    Dim rInVal As Double, rOutVal As Double, rRunningBal As Double
+
+    maxDataRow = wsAdd13.Cells(wsAdd13.Rows.count, "A").End(xlUp).Row
+    If maxDataRow >= 24 And LastColumnFinal >= 8 Then
+        For colIdx = 6 To LastColumnFinal Step 3
+            rRunningBal = 0#
+            For rIdx = 24 To maxDataRow
+                rInVal = OT14SafeNum(wsAdd13.Cells(rIdx, colIdx).value)
+                rOutVal = OT14SafeNum(wsAdd13.Cells(rIdx, colIdx + 1).value)
+                rRunningBal = rRunningBal + rInVal - rOutVal
+                wsAdd13.Cells(rIdx, colIdx + 2).value = rRunningBal
+
+                If rRunningBal < -0.000001 Then
+                    ot14NegCount = ot14NegCount + 1
+                    If ot14NegCount <= 10 Then
+                        ot14NegText = ot14NegText & wsAdd13.Cells(14, colIdx).value & _
+                                      ": рядок " & rIdx & ", документ " & wsAdd13.Cells(rIdx, 3).value & _
+                                      ", залишок " & rRunningBal & vbCrLf
+                    End If
+                End If
+            Next rIdx
+        Next colIdx
     End If
 
     ' Підсумок
@@ -558,4 +579,14 @@ Private Sub OT14SortRows(ByRef data() As Variant)
     data = tmp
 End Sub
 
-
+Private Function OT14SafeNum(ByVal v As Variant) As Double
+    If IsError(v) Then Exit Function
+    If IsNull(v) Or IsEmpty(v) Then Exit Function
+    Dim s As String
+    s = Trim$(CStr(v))
+    s = Replace(s, ChrW(160), " ")
+    s = Replace(s, " ", "")
+    s = Replace(s, ",", Application.DecimalSeparator)
+    s = Replace(s, ".", Application.DecimalSeparator)
+    If IsNumeric(s) Then OT14SafeNum = CDbl(s)
+End Function

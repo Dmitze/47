@@ -292,7 +292,7 @@ Sub CreateAdd13()
     Dim lastRow13 As Long, LastColumn As Long, LastColumnFinal As Long, lastRowFinal As Long
     Dim lastNumber As Long
     Dim DocRow As Long
-    Dim DocExist As Boolean, nameExist As Boolean
+    Dim docExist As Boolean, nameExist As Boolean
 
     Dim docName As String, NumberDocument As String, FromTo As String
     Dim DateDocument As Date, dtTmp As Date
@@ -462,20 +462,20 @@ Sub CreateAdd13()
         lastNumber = GetLastNumber(wsAdd13, LastColumn)
 
         ' чи є вже такий документ
-        DocExist = False
+        docExist = False
         DocRow = 0
         For t = 24 To lastRow13 - 1
             If SafeStr(wsAdd13.Cells(t, 2).value) = docName _
                And SafeStr(wsAdd13.Cells(t, 3).value) = NumberDocument _
                And SafeStr(wsAdd13.Cells(t, 4).value) = CStr(DateDocument) _
                And SafeStr(wsAdd13.Cells(t, 5).value) = FromTo Then
-                DocExist = True
+                docExist = True
                 DocRow = t
                 Exit For
             End If
         Next t
 
-        If Not DocExist Then
+        If Not docExist Then
             ' додаємо інформацію про документ
             With wsAdd13
                 .Cells(lastRow13, 1).value = filteredData(n, 1)      'дата внесення
@@ -526,7 +526,7 @@ Sub CreateAdd13()
             dirSign = -1
         End If
 
-        If DocExist Then
+        If docExist Then
             tgtRow = DocRow
         Else
             tgtRow = lastRow13
@@ -563,14 +563,14 @@ Sub CreateAdd13()
         End If
 
         ' копіюємо стилі загальної інформації для нового рядка
-        If Not DocExist Then
+        If Not docExist Then
             wsAdd13.Range(wsAdd13.Cells(23, 1), wsAdd13.Cells(23, 8)).Copy
             wsAdd13.Range(wsAdd13.Cells(lastRow13, 1), wsAdd13.Cells(lastRow13, 8)).PasteSpecial Paste:=xlPasteFormats
         End If
 
         Set foundCell = Nothing
         nameExist = False
-        DocExist = False
+        docExist = False
 
         Call ProgressBar.Progress(n / UBound(filteredData, 1) * 100)
     Next n

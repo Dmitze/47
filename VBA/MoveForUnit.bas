@@ -1,14 +1,14 @@
 Attribute VB_Name = "MoveForUnit"
 Option Explicit
 
-Private Const CLR_SKLAD As Long = 5287936           ' темно-зелений
-Private Const CLR_SKLAD_BG As Long = 14548957       ' світло-зелений
-Private Const CLR_VYDACHA As Long = 14120960        ' синій
-Private Const CLR_VYDACHA_BG As Long = 16247774     ' світло-синій
-Private Const CLR_POVERNENNYA As Long = 33023       ' помаранчевий
-Private Const CLR_POVERNENNYA_BG As Long = 14740991 ' світло-помаранчевий
-Private Const CLR_ZNYSHCHENO As Long = 255          ' червоний
-Private Const CLR_ZNYSHCHENO_BG As Long = 15132415  ' світло-червоний
+Private Const CLR_SKLAD As Long = 5287936           ' пїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+Private Const CLR_SKLAD_BG As Long = 14548957       ' пїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+Private Const CLR_VYDACHA As Long = 14120960        ' пїЅпїЅпїЅпїЅпїЅ
+Private Const CLR_VYDACHA_BG As Long = 16247774     ' пїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅ
+Private Const CLR_POVERNENNYA As Long = 33023       ' пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+Private Const CLR_POVERNENNYA_BG As Long = 14740991 ' пїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+Private Const CLR_ZNYSHCHENO As Long = 255          ' пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+Private Const CLR_ZNYSHCHENO_BG As Long = 15132415  ' пїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 
 Sub MoveUnitGoods()
 
@@ -18,12 +18,12 @@ Sub MoveUnitGoods()
     Dim tbAllData As ListObject
 
     Set wbAllData = ThisWorkbook
-    Set wsAllData = wbAllData.Worksheets("База")
+    Set wsAllData = wbAllData.Worksheets("пїЅпїЅпїЅпїЅ")
     Set tbAllData = wsAllData.ListObjects("AllData")
-    Set wsMove = wbAllData.Worksheets("Рух по підрозділу")
+    Set wsMove = wbAllData.Worksheets("пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ")
 
     If tbAllData.DataBodyRange Is Nothing Then
-        MsgBox "У таблиці AllData немає даних.", vbExclamation, "Рух по підрозділу"
+        MsgBox "пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ AllData пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ.", vbExclamation, "пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
         Exit Sub
     End If
 
@@ -33,33 +33,34 @@ Sub MoveUnitGoods()
     Dim colIn As Long, colOut As Long, colName As Long, colDocDate As Long
     Dim colCode As Long, colPrice As Long, colUnit As Long, colCat As Long, colCat3 As Long
     Dim colNote As Long, colDocType As Long, colDocNum As Long
-    Dim colMvoFrom As Long, colMvoTo As Long, colBasis As Long
+    Dim colMvoFrom As Long, colMvoTo As Long, colBasis As Long, colField10 As Long
 
     With tbAllData
-        colFrom = .ListColumns("Звідки").Index
-        colTo = .ListColumns("Куди").Index
-        colOp = .ListColumns("Запасне поле2").Index
-        colIn = .ListColumns("Надійшло").Index
-        colOut = .ListColumns("Вибуло").Index
-        colName = .ListColumns("Найменування").Index
-        colDocDate = .ListColumns("Дата документа").Index
-        colCode = .ListColumns("Код номенклатури").Index
-        colPrice = .ListColumns("Ціна").Index
-        colUnit = .ListColumns("Одиниця виміру").Index
-        colCat = .ListColumns("Категорія").Index
-        colCat3 = .ListColumns("Запасне поле3").Index
-        colNote = .ListColumns("Примітка").Index
-        colDocType = .ListColumns("Тип документа").Index
-        colDocNum = .ListColumns("№ документа").Index
-        colMvoFrom = .ListColumns("МВО звідки").Index
-        colMvoTo = .ListColumns("МВО куди").Index
-        colBasis = MvColIndex(tbAllData, "Підстава", 12)
+        colFrom = .ListColumns("пїЅпїЅпїЅпїЅпїЅ").Index
+        colTo = .ListColumns("пїЅпїЅпїЅпїЅ").Index
+        colOp = .ListColumns("пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ2").Index
+        colIn = .ListColumns("пїЅпїЅпїЅпїЅпїЅпїЅпїЅ").Index
+        colOut = .ListColumns("пїЅпїЅпїЅпїЅпїЅпїЅ").Index
+        colName = .ListColumns("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ").Index
+        colDocDate = .ListColumns("пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ").Index
+        colCode = .ListColumns("пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ").Index
+        colPrice = .ListColumns("ЦіпїЅпїЅ").Index
+        colUnit = .ListColumns("пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ").Index
+        colCat = .ListColumns("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ").Index
+        colCat3 = .ListColumns("пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ3").Index
+        colNote = .ListColumns("пїЅпїЅпїЅпїЅпїЅпїЅпїЅ").Index
+        colDocType = .ListColumns("пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ").Index
+        colDocNum = .ListColumns("пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ").Index
+        colMvoFrom = .ListColumns("пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ").Index
+        colMvoTo = .ListColumns("пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ").Index
+        colBasis = MvColIndex(tbAllData, "ПіпїЅпїЅпїЅпїЅпїЅпїЅ", 12)
+        colField10 = MvColIndex(tbAllData, "пїЅпїЅпїЅпїЅ 10", 22)
     End With
 
     data = tbAllData.DataBodyRange.Value2
     dataCount = UBound(data, 1)
 
-    ' Прохід 1: унікальні підрозділи + внутрішні підрозділи
+    ' пїЅпїЅпїЅпїЅпїЅпїЅ 1: пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ + пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
     Dim dictUnits As Object, dictInternal As Object
     Set dictUnits = CreateObject("Scripting.Dictionary")
     dictUnits.CompareMode = vbTextCompare
@@ -91,7 +92,7 @@ Sub MoveUnitGoods()
     Next i
 
     If dictUnits.count = 0 Then
-        MsgBox "У базі немає підрозділів.", vbExclamation, "Рух по підрозділу"
+        MsgBox "пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.", vbExclamation, "пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
         Exit Sub
     End If
 
@@ -99,14 +100,14 @@ Sub MoveUnitGoods()
     Dim unitKey As Variant
     ReDim unitArr(1 To dictUnits.count, 1 To 1)
     i = 1
-    For Each unitKey In dictUnits.Keys
+    For Each unitKey In dictUnits.keys
         unitArr(i, 1) = unitKey
         i = i + 1
     Next unitKey
 
     Dim frm As UserForm1
     Set frm = New UserForm1
-    frm.Caption = "Виберіть підрозділ"
+    frm.Caption = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
     frm.ListData = unitArr
     frm.show
 
@@ -116,21 +117,21 @@ Sub MoveUnitGoods()
         Unload frm
     Else
         Unload frm
-        MsgBox "Підрозділ не вибрано!", vbExclamation, "Рух по підрозділу"
+        MsgBox "ПіпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ!", vbExclamation, "пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
         Exit Sub
     End If
 
     Dim startDate As Date, endDate As Date
     On Error Resume Next
-    startDate = CDate(InputBox("Введіть дату початку періоду у форматі дд.мм.рррр", "Дата З (включно)", Date))
-    endDate = CDate(InputBox("Введіть дату кінця періоду у форматі дд.мм.рррр", "Дата ПО (включно)", Date))
+    startDate = CDate(InputBox("пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ.пїЅпїЅ.пїЅпїЅпїЅпїЅ", "пїЅпїЅпїЅпїЅ пїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅ)", Date))
+    endDate = CDate(InputBox("пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ.пїЅпїЅ.пїЅпїЅпїЅпїЅ", "пїЅпїЅпїЅпїЅ пїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅ)", Date))
     On Error GoTo 0
 
     wsMove.Range("moveUnit").value = selectedUnit
     wsMove.Range("CreateDate").value = Date
     wsMove.Range("periodMove").value = _
-        IIf(startDate = 0, "з (не застосовувався)", "з " & Format$(startDate, "dd.mm.yyyy")) & " " & _
-        IIf(endDate = 0, "по (не застосовувався)", "по " & Format$(endDate, "dd.mm.yyyy"))
+        IIf(startDate = 0, "пїЅ (пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)", "пїЅ " & Format$(startDate, "dd.mm.yyyy")) & " " & _
+        IIf(endDate = 0, "пїЅпїЅ (пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)", "пїЅпїЅ " & Format$(endDate, "dd.mm.yyyy"))
 
     On Error GoTo ErrHandler
     Application.ScreenUpdating = False
@@ -141,23 +142,23 @@ Sub MoveUnitGoods()
     wsMove.Rows("4:" & wsMove.Rows.count).Clear
 
     With wsMove
-        .Cells(4, 1).value = "Дата"
-        .Cells(4, 2).value = "Найменування"
-        .Cells(4, 3).value = "Статус"
-        .Cells(4, 4).value = "Код номенклатури"
-        .Cells(4, 5).value = "Одиниця виміру"
-        .Cells(4, 6).value = "Ціна"
-        .Cells(4, 7).value = "Категорія"
-        .Cells(4, 8).value = "Надійшло"
-        .Cells(4, 9).value = "Вибуло"
-        .Cells(4, 10).value = "Звідки"
-        .Cells(4, 11).value = "Куди"
-        .Cells(4, 12).value = "МВО звідки"
-        .Cells(4, 13).value = "МВО куди"
-        .Cells(4, 14).value = "Тип документа"
-        .Cells(4, 15).value = "№ документа"
-        .Cells(4, 16).value = "Підстава"
-        .Cells(4, 17).value = "Примітка"
+        .Cells(4, 1).value = "пїЅпїЅпїЅпїЅ"
+        .Cells(4, 2).value = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
+        .Cells(4, 3).value = "пїЅпїЅпїЅпїЅпїЅпїЅ"
+        .Cells(4, 4).value = "пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
+        .Cells(4, 5).value = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ"
+        .Cells(4, 6).value = "ЦіпїЅпїЅ"
+        .Cells(4, 7).value = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
+        .Cells(4, 8).value = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
+        .Cells(4, 9).value = "пїЅпїЅпїЅпїЅпїЅпїЅ"
+        .Cells(4, 10).value = "пїЅпїЅпїЅпїЅпїЅ"
+        .Cells(4, 11).value = "пїЅпїЅпїЅпїЅ"
+        .Cells(4, 12).value = "пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ"
+        .Cells(4, 13).value = "пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ"
+        .Cells(4, 14).value = "пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
+        .Cells(4, 15).value = "пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
+        .Cells(4, 16).value = "ПіпїЅпїЅпїЅпїЅпїЅпїЅ"
+        .Cells(4, 17).value = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
     End With
 
     Dim out() As Variant
@@ -189,19 +190,19 @@ Sub MoveUnitGoods()
         vIn = MvSafeNum(data(i, colIn))
         vOut = MvSafeNum(data(i, colOut))
 
-        ' Єдина подійно-балансова класифікація статусів
+        ' пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
         If MvIsWriteOff(uTo) Then
-            statusText = "Знищено"
+            statusText = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
         ElseIf MvIsSklad(uFrom) And Not MvIsSklad(uTo) Then
-            statusText = "Видача"
+            statusText = "пїЅпїЅпїЅпїЅпїЅпїЅ"
         ElseIf MvIsSklad(uTo) And Not MvIsSklad(uFrom) Then
             If MvIsReturnToSklad(uFrom, docType, opType, dictInternal) Then
-                statusText = "Повернення"
+                statusText = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
             Else
-                statusText = "Склад"
+                statusText = "пїЅпїЅпїЅпїЅпїЅ"
             End If
         Else
-            statusText = IIf(isTo, "Видача", "Повернення")
+            statusText = IIf(isTo, "пїЅпїЅпїЅпїЅпїЅпїЅ", "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ")
         End If
 
         If isTo Then
@@ -232,7 +233,7 @@ Sub MoveUnitGoods()
         out(n, 14) = MvClean(data(i, colDocType))
         out(n, 15) = MvClean(data(i, colDocNum))
         out(n, 16) = MvClean(data(i, colBasis))
-        out(n, 17) = MvClean(data(i, colNote))
+        out(n, 17) = MvClean(data(i, colField10))  ' пїЅпїЅпїЅпїЅ 10 (пїЅпїЅпїЅпїЅпїЅпїЅпїЅ V) пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ Q
 NextMoveRow:
     Next i
 
@@ -254,19 +255,19 @@ NextMoveRow:
         Set rowRange = wsMove.Range(wsMove.Cells(r, 1), wsMove.Cells(r, lastCol))
 
         Select Case cellStatus
-            Case "Склад"
+            Case "пїЅпїЅпїЅпїЅпїЅ"
                 rowRange.Interior.Color = CLR_SKLAD_BG
                 wsMove.Cells(r, 3).Font.Color = CLR_SKLAD
                 wsMove.Cells(r, 3).Font.Bold = True
-            Case "Видача"
+            Case "пїЅпїЅпїЅпїЅпїЅпїЅ"
                 rowRange.Interior.Color = CLR_VYDACHA_BG
                 wsMove.Cells(r, 3).Font.Color = CLR_VYDACHA
                 wsMove.Cells(r, 3).Font.Bold = True
-            Case "Повернення"
+            Case "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
                 rowRange.Interior.Color = CLR_POVERNENNYA_BG
                 wsMove.Cells(r, 3).Font.Color = CLR_POVERNENNYA
                 wsMove.Cells(r, 3).Font.Bold = True
-            Case "Знищено"
+            Case "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
                 rowRange.Interior.Color = CLR_ZNYSHCHENO_BG
                 wsMove.Cells(r, 3).Font.Color = CLR_ZNYSHCHENO
                 wsMove.Cells(r, 3).Font.Bold = True
@@ -285,7 +286,7 @@ ErrHandler:
     Application.Calculation = xlCalculationAutomatic
     Application.EnableEvents = True
     Application.ScreenUpdating = True
-    MsgBox "Помилка " & Err.Number & ": " & Err.Description, vbCritical, "MoveUnitGoods"
+    MsgBox "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ " & Err.Number & ": " & Err.Description, vbCritical, "MoveUnitGoods"
 End Sub
 
 Private Sub FormatMoveTable(ByVal ws As Worksheet, ByVal lastRow As Long, ByVal lastCol As Long)
@@ -339,21 +340,21 @@ Private Sub FormatMoveTable(ByVal ws As Worksheet, ByVal lastRow As Long, ByVal 
 End Sub
 
 Private Function MvIsSklad(ByVal u As String) As Boolean
-    MvIsSklad = (Left$(LCase$(Trim$(u)), 5) = "склад")
+    MvIsSklad = (Left$(LCase$(Trim$(u)), 5) = "пїЅпїЅпїЅпїЅпїЅ")
 End Function
 
 Private Function MvIsWriteOff(ByVal u As String) As Boolean
     Dim t As String
     t = LCase$(Trim$(u))
-    MvIsWriteOff = (InStr(1, t, "списан", vbTextCompare) > 0 Or InStr(1, t, "знищен", vbTextCompare) > 0)
+    MvIsWriteOff = (InStr(1, t, "пїЅпїЅпїЅпїЅпїЅпїЅ", vbTextCompare) > 0 Or InStr(1, t, "пїЅпїЅпїЅпїЅпїЅпїЅ", vbTextCompare) > 0)
 End Function
 
 Private Function MvIsReturnToSklad(ByVal uFrom As String, ByVal docType As String, ByVal opType As String, ByVal dictInternal As Object) As Boolean
     If Len(uFrom) = 0 Then Exit Function
     If MvIsSklad(uFrom) Then Exit Function
-    If StrComp(uFrom, "А4219", vbTextCompare) = 0 Then Exit Function
-    If InStr(1, docType, "акт приймання-передач", vbTextCompare) > 0 Then Exit Function
-    If dictInternal.exists(uFrom) Or opType = "внутрішнє переміщення" Then
+    If StrComp(uFrom, "пїЅ4219", vbTextCompare) = 0 Then Exit Function
+    If InStr(1, docType, "пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅ", vbTextCompare) > 0 Then Exit Function
+    If dictInternal.exists(uFrom) Or opType = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ" Then
         MvIsReturnToSklad = True
     End If
 End Function
@@ -417,7 +418,7 @@ Private Function MvTryDate(ByVal v As Variant, ByRef d As Date) As Boolean
 End Function
 
 Sub SaveMoveUnitGoods()
-    ThisWorkbook.Sheets("Рух по підрозділу").Copy
+    ThisWorkbook.Sheets("пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ").Copy
     Dim wbNew As Workbook
     Dim shp As Shape
     Dim fileName As String
@@ -427,7 +428,7 @@ Sub SaveMoveUnitGoods()
         shp.Delete
     Next shp
 
-    fileName = ", рух майна станом на " & wbNew.Worksheets(1).Range("CreateDate").value
+    fileName = ", пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ " & wbNew.Worksheets(1).Range("CreateDate").value
 
     Application.DisplayAlerts = False
     wbNew.SaveAs fileName:=ThisWorkbook.Path & Application.PathSeparator & _
@@ -435,6 +436,6 @@ Sub SaveMoveUnitGoods()
         fileName & ".xlsx"), FileFormat:=xlOpenXMLWorkbook
     Application.DisplayAlerts = True
 
-    MsgBox "Файл із рухом майна збережено в папці з книгою.", vbInformation, ThisWorkbook.Path
+    MsgBox "пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ.", vbInformation, ThisWorkbook.Path
 End Sub
 

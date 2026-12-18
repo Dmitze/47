@@ -65,7 +65,7 @@ Sub UpdateResiduseOnePeople()
     wsTroops.Range("B1:B" & wsTroops.Rows.count).ClearContents
 
     Dim personKey As Variant
-    For Each personKey In dictPeople.Keys
+    For Each personKey In dictPeople.keys
         wsTroops.Cells(k, 2).value = personKey
         k = k + 1
     Next personKey
@@ -210,7 +210,7 @@ Sub UpdateResiduseOnePeople()
     ' Відбираємо лише позитивні залишки (> 0)
     Dim kList As Variant, meta As Variant
     Dim nOut As Long, d As Long, netBal As Double
-    kList = dictBalances.Keys
+    kList = dictBalances.keys
     nOut = 0
 
     For i = LBound(kList) To UBound(kList)

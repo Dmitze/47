@@ -158,10 +158,10 @@ Sub UpdateResiduse()
     Dim uKey As Variant, iKey As Variant, uStat As Variant
     Dim netVal As Double
 
-    For Each uKey In dictUnitStat.Keys
+    For Each uKey In dictUnitStat.keys
         If Not ResIsWriteOff(CStr(uKey)) And Not ResIsSklad(CStr(uKey)) Then
             Set dictUnit = dictUnitStat(uKey)
-            For Each iKey In dictUnit.Keys
+            For Each iKey In dictUnit.keys
                 uStat = dictUnit(iKey)
                 netVal = Round(CDbl(uStat(0)) - CDbl(uStat(1)) - CDbl(uStat(2)), 6)
                 If netVal > 0 Then
@@ -183,7 +183,7 @@ Sub UpdateResiduse()
     Dim arrUnits As Variant
     Dim j As Long, tmp As Variant
     If dictActiveUnits.count > 0 Then
-        arrUnits = dictActiveUnits.Keys
+        arrUnits = dictActiveUnits.keys
         For i = LBound(arrUnits) To UBound(arrUnits) - 1
             For j = i + 1 To UBound(arrUnits)
                 If LCase$(CStr(arrUnits(i))) > LCase$(CStr(arrUnits(j))) Then

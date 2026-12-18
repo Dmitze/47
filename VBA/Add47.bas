@@ -32,7 +32,7 @@ Sub CreateAdd47()
     Dim lastColumnStart As Long
     Dim LastRowStart As Long
 
-    Dim allData As Variant
+    Dim AllData As Variant
     Dim filteredData() As Variant
     Dim matchRows() As Long
     Dim matchCount As Long
@@ -164,18 +164,18 @@ Sub CreateAdd47()
     colCode = tbAllData.ListColumns("Код номенклатури").Index
     colPrice = tbAllData.ListColumns("Ціна").Index
 
-    allData = tbAllData.DataBodyRange.Value2
-    dataRows = UBound(allData, 1)
+    AllData = tbAllData.DataBodyRange.Value2
+    dataRows = UBound(AllData, 1)
     ReDim matchRows(1 To dataRows)
     matchCount = 0
 
     For r = 1 To dataRows
-        If StrComp(Add47NormText(allData(r, colName)), goodName, vbTextCompare) = 0 Then
-            If StrComp(Add47NormText(allData(r, colUnit)), unit, vbTextCompare) = 0 Then
-                If StrComp(Add47NormText(allData(r, colCode)), Nomenclature, vbTextCompare) = 0 Then
-                    If Add47ToDouble(allData(r, colPrice), rowPrice) Then
+        If StrComp(Add47NormText(AllData(r, colName)), goodName, vbTextCompare) = 0 Then
+            If StrComp(Add47NormText(AllData(r, colUnit)), unit, vbTextCompare) = 0 Then
+                If StrComp(Add47NormText(AllData(r, colCode)), Nomenclature, vbTextCompare) = 0 Then
+                    If Add47ToDouble(AllData(r, colPrice), rowPrice) Then
                         ' число розпізнано
-                    ElseIf Add47IsBlank(allData(r, colPrice)) Then
+                    ElseIf Add47IsBlank(AllData(r, colPrice)) Then
                         rowPrice = 0
                     Else
                         rowPrice = -1E+300
@@ -211,11 +211,11 @@ Sub CreateAdd47()
         r = matchRows(i)
         For j = 1 To colCount
             If j = 6 Or j = 7 Then
-                filteredData(i + 1, j) = allData(r, j)
+                filteredData(i + 1, j) = AllData(r, j)
             ElseIf j = 1 Or j = 13 Then
-                filteredData(i + 1, j) = Add47DateToStr(allData(r, j))
+                filteredData(i + 1, j) = Add47DateToStr(AllData(r, j))
             Else
-                filteredData(i + 1, j) = Add47ValToStr(allData(r, j))
+                filteredData(i + 1, j) = Add47ValToStr(AllData(r, j))
             End If
         Next j
     Next i

@@ -168,7 +168,7 @@ Public Sub CheckBaseErrors()
         ElseIf kind = 1 And Not hasIn Then
             CB_Add sr, LVL_ERR, cOp, CB_Show(data(r, cOp)), "Тип і кількість", _
                    "Тип операції ""надходження"", але кількість стоїть у ""Вибуло"". Для надходження кількість береться з ""Надійшло""."
-        ElseIf (kind = 2 Or kind = 3) And Not hasOut Then
+        ElseIf kind = 2 And Not hasOut Then
             CB_Add sr, LVL_ERR, cOp, CB_Show(data(r, cOp)), "Тип і кількість", _
                    "Тип операції ""вибуття"" / ""внутрішнє переміщення"", але кількість стоїть у ""Надійшло"". Для цих типів кількість береться з ""Вибуло""."
         End If

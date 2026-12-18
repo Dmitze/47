@@ -10,7 +10,6 @@ Attribute VB_Exposed = False
 Option Explicit
 
 ' clsSearchableDropdown
-' https://ExcelMacroMastery.com/
 ' Author: Paul Kelly
 '
 ' Version: 2.2 Updated 05-12-2023
@@ -127,9 +126,7 @@ Attribute myListBox.VB_VarHelpID = -1
 Private WithEvents myTextBox As MSForms.TextBox
 Attribute myTextBox.VB_VarHelpID = -1
 
-' https://ExcelMacroMastery.com/
 ' Author: Paul Kelly
-' YouTube video: https://youtu.be/gkLB-xu_JTU
 
 ' PROPERTIES
 Public Property Let CompareMethod(ByVal value As VbCompareMethod)
@@ -149,7 +146,7 @@ End Property
 'End Property
 
 ' The number of rows that will be visible in the listbox
-Public Property Let maxRows(ByVal value As Long)
+Public Property Let MaxRows(ByVal value As Long)
     m_maxRows = value
     Call FilterListBox
 End Property
@@ -181,9 +178,7 @@ End Property
 
 ' CLASS EVENTS
 
-' https://ExcelMacroMastery.com/
 ' Author: Paul Kelly
-' YouTube video: https://youtu.be/gkLB-xu_JTU
 ' Description: Set the defaults
 Private Sub Class_Initialize()
 
@@ -200,9 +195,7 @@ End Sub
 
 ' LISTBOX EVENTS
 
-' https://ExcelMacroMastery.com/
 ' Author: Paul Kelly
-' YouTube video: https://youtu.be/gkLB-xu_JTU
 Private Sub myListBox_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
     ' If the user clicks or presses enter then
     ' place the selected value in the textbox
@@ -212,9 +205,7 @@ Private Sub myListBox_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
     End If
 End Sub
 
-' https://ExcelMacroMastery.com/
 ' Author: Paul Kelly
-' YouTube video: https://youtu.be/gkLB-xu_JTU
 Private Sub myListBox_KeyDown(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
     ' When the key is down in the listbox turn on
     ' m_UpdateControl to prevent the click event occurring
@@ -232,9 +223,7 @@ Private Sub myListBox_KeyDown(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shif
     End If
 End Sub
 
-' https://ExcelMacroMastery.com/
 ' Author: Paul Kelly
-' YouTube video: https://youtu.be/gkLB-xu_JTU
 Private Sub myListBox_KeyUp(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
     ' Turn update control off - turned on in KeyDown
     If KeyCode = vbKeyDown Then
@@ -246,9 +235,7 @@ Private Sub myListBox_KeyUp(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift 
     End If
 End Sub
 
-' https://ExcelMacroMastery.com/
 ' Author: Paul Kelly
-' YouTube video: https://youtu.be/gkLB-xu_JTU
 Private Sub List_MoveDown()
     m_UpdateControl = True
     If m_textboxStartingState = False Then
@@ -317,17 +304,13 @@ Private Sub MakeAllMatchesAvailable()
 
 End Sub
 
-' https://ExcelMacroMastery.com/
 ' Author: Paul Kelly
-' YouTube video: https://youtu.be/gkLB-xu_JTU
 Private Sub InitializeListBox()
     ' Remove any automatic resizing of the listbox
     myListBox.IntegralHeight = False
 End Sub
 
-' https://ExcelMacroMastery.com/
 ' Author: Paul Kelly
-' YouTube video: https://youtu.be/gkLB-xu_JTU
 Public Sub CheckListBoxFirstItem()
     If myListBox.ListIndex = 0 Then
         m_UpdateControl = False
@@ -335,16 +318,12 @@ Public Sub CheckListBoxFirstItem()
     End If
 End Sub
 
-' https://ExcelMacroMastery.com/
 ' Author: Paul Kelly
-' YouTube video: https://youtu.be/gkLB-xu_JTU
 Private Function ShowListbox(Optional ByVal show As Boolean = True)
     myListBox.Visible = show
 End Function
 
-' https://ExcelMacroMastery.com/
 ' Author: Paul Kelly
-' YouTube video: https://youtu.be/gkLB-xu_JTU
 Private Function SetListboxPosition()
     
     With myListBox
@@ -356,9 +335,7 @@ Private Function SetListboxPosition()
     
 End Function
 
-' https://ExcelMacroMastery.com/
 ' Author: Paul Kelly
-' YouTube video: https://youtu.be/gkLB-xu_JTU
 Private Function ResizeListbox(myListBox As MSForms.ListBox, fontSize As Double) As Double
 
     ' Set listbox font to the same size as the textbox
@@ -391,9 +368,7 @@ End Function
 
 ' TEXTBOX EVENTS
 
-' https://ExcelMacroMastery.com/
 ' Author: Paul Kelly
-' YouTube video: https://youtu.be/gkLB-xu_JTU
 Private Sub myTextBox_Change()
 
     If m_UpdateControl = False Then
@@ -410,9 +385,7 @@ Private Sub myTextBox_Change()
     
 End Sub
 
-' https://ExcelMacroMastery.com/
 ' Author: Paul Kelly
-' YouTube video: https://youtu.be/gkLB-xu_JTU
 Private Sub myTextBox_KeyDown(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
     
     ' If the user presses keyup/down or enter
@@ -437,9 +410,7 @@ End Sub
 
 ' TEXTBOX SUBS
 
-' https://ExcelMacroMastery.com/
 ' Author: Paul Kelly
-' YouTube video: https://youtu.be/gkLB-xu_JTU
 Private Sub SetTextboxValue(ByVal text As String)
 
     If m_UpdateControl = False Then
@@ -463,9 +434,7 @@ Private Sub SetTextboxValue(ByVal text As String)
     
 End Sub
 
-' https://ExcelMacroMastery.com/
 ' Author: Paul Kelly
-' YouTube video: https://youtu.be/gkLB-xu_JTU
 Private Sub InitializeTextBox()
     ' Set the starting text and position
     m_textboxStartingState = True
@@ -476,9 +445,7 @@ Private Sub InitializeTextBox()
     Call ShowListbox(False)
 End Sub
 
-' https://ExcelMacroMastery.com/
 ' Author: Paul Kelly
-' YouTube video: https://youtu.be/gkLB-xu_JTU
 ' Description:  Replace the default starting text with the letter the user has typed.
 '               This will work if the user types at any position in the starting text.
 Private Sub RemoveStartingText()
@@ -495,9 +462,7 @@ Private Sub RemoveStartingText()
     
 End Sub
 
-' https://ExcelMacroMastery.com/
 ' Author: Paul Kelly
-' YouTube video: https://youtu.be/gkLB-xu_JTU
 Private Function SelectTextBox()
     With myTextBox
         '.SelStart = 0
@@ -507,9 +472,7 @@ End Function
 
 ' GENERAL SUBS
 
-' https://ExcelMacroMastery.com/
 ' Author: Paul Kelly
-' YouTube video: https://youtu.be/gkLB-xu_JTU
 ' Filters the Listbox
 Public Sub FilterListBox()
 

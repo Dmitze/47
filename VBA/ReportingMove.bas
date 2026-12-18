@@ -42,7 +42,7 @@ k = 1
 wsTroops.Range("A1:A" & wsTroops.Rows.count).ClearContents ' Очистити перед вставкою
 
 Dim unitKey As Variant
-For Each unitKey In dictUnits.Keys
+For Each unitKey In dictUnits.keys
     wsTroops.Cells(k, 1).value = unitKey
     k = k + 1
 Next unitKey
@@ -216,7 +216,7 @@ nexti:
 '================================= тут закінчив, перепризначити залишки і рух, додати додатковий тип операції вкожен документ
     ' Запис у таблицю
     Dim arrParts() As String, itemKey As Variant
-    For Each itemKey In dict.Keys
+    For Each itemKey In dict.keys
         Dim a
         a = dict(itemKey)
 '        If a(1) <> 0 Or a(3) <> 0 Then

@@ -84,7 +84,7 @@ Public Sub BuildInventoryReportNCA()
             wsTroops.Range("A1:A" & wsTroops.Rows.count).ClearContents ' Очистити перед вставкою
 
             Dim unitKey As Variant
-            For Each unitKey In dictUnits.Keys
+            For Each unitKey In dictUnits.keys
                 wsTroops.Cells(t, 1).value = unitKey
                 t = t + 1
             Next unitKey
@@ -600,7 +600,7 @@ End Function
 ' Сортує ключі спочатку за рахунком, потім за найменуванням
 Private Function SortedKeysByAccountName(ByRef dictAccount As Object, ByRef dictBal As Object) As Variant
     Dim arr As Variant, i As Long, j As Long, tmp As Variant
-    arr = dictBal.Keys
+    arr = dictBal.keys
     For i = LBound(arr) To UBound(arr) - 1
         For j = i + 1 To UBound(arr)
             Dim ai As String, aj As String, acci As String, accj As String
@@ -683,7 +683,7 @@ Private Sub FillInventorySubaccounts(ByVal dictAccount As Object)
     Next account
 
     ' Формуємо текст
-    For Each account In dictUsed.Keys
+    For Each account In dictUsed.keys
 
         If result <> "" Then result = result & ", "
 

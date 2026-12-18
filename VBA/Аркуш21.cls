@@ -9,8 +9,8 @@ Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = True
 Option Explicit
 
-Private Sub Worksheet_Change(ByVal Target As Range)
-    If Not Intersect(Target, Me.Range("B1:B4")) Is Nothing Then
+Private Sub Worksheet_Change(ByVal target As Range)
+    If Not Intersect(target, Me.Range("B1:B4")) Is Nothing Then
         Application.EnableEvents = False
         On Error GoTo SafeEnd
         If IsError(Me.Range("B1").value) Or Left$(CStr(Me.Range("B1").Formula), 1) = "=" Then

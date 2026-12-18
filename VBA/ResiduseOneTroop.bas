@@ -82,7 +82,7 @@ Sub UpdateResiduseDetailed()
     Dim unitKey As Variant
     ReDim unitArr(1 To dictUnits.count, 1 To 1)
     i = 1
-    For Each unitKey In dictUnits.Keys
+    For Each unitKey In dictUnits.keys
         unitArr(i, 1) = unitKey
         i = i + 1
     Next unitKey
@@ -217,7 +217,7 @@ Sub UpdateResiduseDetailed()
         Dim k As Long
         Dim bal As Double
         ReDim out(1 To totalKeys, 1 To 8)
-        allKeys = dictStat.Keys
+        allKeys = dictStat.keys
 
         For k = 1 To totalKeys
             parts = Split(allKeys(k - 1), "||")

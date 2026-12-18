@@ -2,17 +2,17 @@ Attribute VB_Name = "UniversalImport"
 Option Explicit
 
 '===============================================================================
-' МОДУЛЬ: UniversalImport
-' Призначення: Універсальний пакетний імпорт первинних документів (.xls*)
-'              до центрального журналу "База" (таблиця AllData) та "База заявок".
-' Кодування: Windows-1251 (CP1251)
+' пїЅпїЅпїЅпїЅпїЅпїЅ: UniversalImport
+' пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ: пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (.xls*)
+'              пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅ" (пїЅпїЅпїЅпїЅпїЅпїЅпїЅ AllData) пїЅпїЅ "пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ".
+' пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ: Windows-1251 (CP1251)
 '===============================================================================
 
 Public Sub UnivImport()
     Dim sFolder As String
 
     With Application.FileDialog(msoFileDialogFolderPicker)
-        .Title = "Оберіть папку з документами для імпорту"
+        .Title = "пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
         .AllowMultiSelect = False
         If .show = False Then Exit Sub
         sFolder = .SelectedItems(1)
@@ -61,7 +61,7 @@ Public Function UnivImportFolder(ByVal sFolder As String, Optional ByVal silent 
     Dim OldName As String, oldPath As String
 
     Set wbAllData = ThisWorkbook
-    Set wsAllData = wbAllData.Worksheets("База")
+    Set wsAllData = wbAllData.Worksheets("пїЅпїЅпїЅпїЅ")
     Set tbAllData = wsAllData.ListObjects("AllData")
 
     If Len(Trim$(sFolder)) = 0 Then Exit Function
@@ -112,7 +112,7 @@ Public Function UnivImportFolder(ByVal sFolder As String, Optional ByVal silent 
             '*******************************************************************
             Case "WriteOff431"
                 Number = UIReadText(wsActualDoc, "numberWOff")
-                If UIConfirmSkipDuplicate(Number, RangeToSearch, "Накладна існує", "Документ", silent) Then GoTo nextDoc
+                If UIConfirmSkipDuplicate(Number, RangeToSearch, "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ", "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ", silent) Then GoTo nextDoc
 
                 NumberClear = UIReadText(wsActualDoc, "clearNumberWOff")
                 Service = UIReadText(wsActualDoc, "Service")
@@ -164,7 +164,7 @@ Public Function UnivImportFolder(ByVal sFolder As String, Optional ByVal silent 
             '*******************************************************************
             Case "WriteOff81"
                 Number = UIReadText(wsActualDoc, "NumberWOff81")
-                If UIConfirmSkipDuplicate(Number, RangeToSearch, "Документ з таким номером є в базі", "Документ", silent) Then GoTo nextDoc
+                If UIConfirmSkipDuplicate(Number, RangeToSearch, "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅ пїЅпїЅпїЅ", "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ", silent) Then GoTo nextDoc
 
                 Service = UIReadText(wsActualDoc, "ServiceWOff81")
                 Content = UIReadText(wsActualDoc, "ContentWOff81")
@@ -215,7 +215,7 @@ Public Function UnivImportFolder(ByVal sFolder As String, Optional ByVal silent 
             '*******************************************************************
             Case "Inv431"
                 Number = UIReadText(wsActualDoc, "NumberInv431")
-                If UIConfirmSkipDuplicate(Number, RangeToSearch, "Документ з таким номером є в базі", "Документ", silent) Then GoTo nextDoc
+                If UIConfirmSkipDuplicate(Number, RangeToSearch, "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅ пїЅпїЅпїЅ", "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ", silent) Then GoTo nextDoc
 
                 Service = UIReadText(wsActualDoc, "ServiceInv431")
                 Content = UIReadText(wsActualDoc, "ContentInv431")
@@ -266,7 +266,7 @@ Public Function UnivImportFolder(ByVal sFolder As String, Optional ByVal silent 
             '*******************************************************************
             Case "Inv440"
                 Number = UIReadText(wsActualDoc, "NumberInv")
-                If UIConfirmSkipDuplicate(Number, RangeToSearch, "Накладна існує", "Накладна", silent) Then GoTo nextDoc
+                If UIConfirmSkipDuplicate(Number, RangeToSearch, "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ", "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ", silent) Then GoTo nextDoc
 
                 NumberClear = UIReadText(wsActualDoc, "NumberInvClear")
                 Service = UIReadText(wsActualDoc, "Service")
@@ -318,7 +318,7 @@ Public Function UnivImportFolder(ByVal sFolder As String, Optional ByVal silent 
             '*******************************************************************
             Case "Inv440_25"
                 Number = UIReadText(wsActualDoc, "NumberInv440_25")
-                If UIConfirmSkipDuplicate(Number, RangeToSearch, "Документ з таким номером є в базі", "Документ", silent) Then GoTo nextDoc
+                If UIConfirmSkipDuplicate(Number, RangeToSearch, "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅ пїЅпїЅпїЅ", "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ", silent) Then GoTo nextDoc
 
                 NumberClear = UIReadText(wsActualDoc, "clearNumberInv440_25")
                 If Len(NumberClear) = 0 Then
@@ -339,7 +339,7 @@ Public Function UnivImportFolder(ByVal sFolder As String, Optional ByVal silent 
                 Content = UIReadText(wsActualDoc, "ContentInv440_25")
                 ContentAdd = UIReadText(wsActualDoc, "ContentInvAdd440_25")
                 typeDoc = UIReadText(wsActualDoc, "typeDocInv440_25")
-                If Len(typeDoc) = 0 Then typeDoc = "Накладна"
+                If Len(typeDoc) = 0 Then typeDoc = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
 
                 InputDate = Date
                 Executor = UIReadText(wsActualDoc, "ExecutorInv440_25")
@@ -378,21 +378,21 @@ Public Function UnivImportFolder(ByVal sFolder As String, Optional ByVal silent 
                         Note2 = UICleanStr(wsActualDoc.Cells(DocRow.Row, 13).value)
                         Note3 = UICleanStr(wsActualDoc.Cells(DocRow.Row, 14).value)
 
-                        If opKindInv = "повернення" Or opKindInv = "переміщення" Then
-                            ' Повернення з підрозділу на склад: кількість у Надійшло (F, col 6), G порожня
+                        If opKindInv = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ" Or opKindInv = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ" Then
+                            ' пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ: пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (F, col 6), G пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
                             UIFillAllDataRow ArrDoc, arrRow, InputDate, NameThings, MensureThings, CategoryThings, _
                                 QuantityThings, 0#, True, False, FromUnit, toUnit, fromMRP, toMRP, NumberBasis, _
                                 DateDoc, Number, NumberClear, note, Executor, ItemNumber, vbNullString, price, _
-                                Service, "надійшло з інших в/ч (підрозділів)", Note2, Note3, typeDoc, "надходження", CategoryThingsTo
-                        ElseIf opKindInv = "внутрішнє переміщення" Then
-                            ' Видача зі складу на підрозділ: F порожня, кількість у Вибуло (G, col 7)
+                                Service, "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ/пїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)", Note2, Note3, typeDoc, "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ", CategoryThingsTo
+                        ElseIf opKindInv = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ" Then
+                            ' пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ: F пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ (G, col 7)
                             UIFillAllDataRow ArrDoc, arrRow, InputDate, NameThings, MensureThings, CategoryThings, _
                                 0#, QuantityThings, False, True, FromUnit, toUnit, fromMRP, toMRP, NumberBasis, _
                                 DateDoc, Number, NumberClear, note, Executor, ItemNumber, vbNullString, price, _
-                                Service, "передано до інших в/ч (підрозділів)", Note2, Note3, typeDoc, "внутрішнє переміщення", CategoryThingsTo
+                                Service, "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ/пїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)", Note2, Note3, typeDoc, "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ", CategoryThingsTo
                         Else
                             legacyOp = Content
-                            If LCase$(legacyOp) = "повернення" Then legacyOp = "надходження"
+                            If LCase$(legacyOp) = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ" Then legacyOp = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
                             UIFillByContent ArrDoc, arrRow, InputDate, NameThings, MensureThings, CategoryThings, _
                                 QuantityThings, FromUnit, toUnit, fromMRP, toMRP, NumberBasis, DateDoc, Number, _
                                 NumberClear, note, Executor, ItemNumber, vbNullString, price, Service, ContentAdd, Note2, Note3, _
@@ -406,10 +406,11 @@ Public Function UnivImportFolder(ByVal sFolder As String, Optional ByVal silent 
             '*******************************************************************
             Case "FA440_23"
                 Number = UIReadText(wsActualDoc, "NumberFA440_23")
-                If UIConfirmSkipDuplicate(Number, RangeToSearch, "Документ існує", "Документ", silent) Then GoTo nextDoc
+                If UIConfirmSkipDuplicate(Number, RangeToSearch, "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ", "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ", silent) Then GoTo nextDoc
 
                 Service = UIReadText(wsActualDoc, "ServiceFA440_23")
                 Content = UIReadText(wsActualDoc, "ContentFA440_23")
+                If Len(Content) = 0 Then Content = "РЅР°РґС…РѕРґР¶РµРЅРЅСЏ"
                 ContentAdd = UIReadText(wsActualDoc, "ContentInvAdd440_23")
                 typeDoc = UIReadText(wsActualDoc, "typeDocFA440_23")
                 InputDate = Date
@@ -457,10 +458,11 @@ Public Function UnivImportFolder(ByVal sFolder As String, Optional ByVal silent 
             '*******************************************************************
             Case "FA440_24"
                 Number = UIReadText(wsActualDoc, "NumberFA440_24")
-                If UIConfirmSkipDuplicate(Number, RangeToSearch, "Документ існує", "Документ", silent) Then GoTo nextDoc
+                If UIConfirmSkipDuplicate(Number, RangeToSearch, "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ", "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ", silent) Then GoTo nextDoc
 
                 Service = UIReadText(wsActualDoc, "ServiceFA440_24")
                 Content = UIReadText(wsActualDoc, "ContentFA440_24")
+                If Len(Content) = 0 Then Content = "РЅР°РґС…РѕРґР¶РµРЅРЅСЏ"
                 ContentAdd = UIReadText(wsActualDoc, "ContentInvAdd440_24")
                 typeDoc = UIReadText(wsActualDoc, "typeDocFA440_24")
                 InputDate = Date
@@ -506,9 +508,77 @@ Public Function UnivImportFolder(ByVal sFolder As String, Optional ByVal silent 
                 Next DocRow
 
             '*******************************************************************
+            Case "InvFA440_23", "InvFA440_24"
+                ' пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ "РЅР°РґС…РѕРґР¶РµРЅРЅСЏ"
+                If structureDoc = "InvFA440_23" Then
+                    Number = UIReadText(wsActualDoc, "NumberFA440_23")
+                    Service = UIReadText(wsActualDoc, "ServiceFA440_23")
+                    ContentAdd = UIReadText(wsActualDoc, "ContentInvAdd440_23")
+                    typeDoc = UIReadText(wsActualDoc, "typeDocFA440_23")
+                    Executor = UIReadText(wsActualDoc, "ExecutorFA440_23")
+                    FromUnit = UIReadText(wsActualDoc, "FromUnitFA440_23")
+                    toUnit = UIReadText(wsActualDoc, "toUnitFA440_23")
+                    fromMRP = UIReadText(wsActualDoc, "MRPFromFA440_23")
+                    toMRP = UIReadText(wsActualDoc, "MRPToFA440_23")
+                    DateDoc = UIReadDate(wsActualDoc, "DateFA440_23")
+                    NumberBasis = UIReadText(wsActualDoc, "basisFA440_23")
+                    Set tbActual = wsActualDoc.ListObjects("tbFA440_23")
+                Else
+                    Number = UIReadText(wsActualDoc, "NumberFA440_24")
+                    Service = UIReadText(wsActualDoc, "ServiceFA440_24")
+                    ContentAdd = UIReadText(wsActualDoc, "ContentInvAdd440_24")
+                    typeDoc = UIReadText(wsActualDoc, "typeDocFA440_24")
+                    Executor = UIReadText(wsActualDoc, "ExecutorFA440_24")
+                    FromUnit = UIReadText(wsActualDoc, "FromUnitFA440_24")
+                    toUnit = UIReadText(wsActualDoc, "toUnitFA440_24")
+                    fromMRP = UIReadText(wsActualDoc, "MRPFromFA440_24")
+                    toMRP = UIReadText(wsActualDoc, "MRPToFA440_24")
+                    DateDoc = UIReadDate(wsActualDoc, "DateFA440_24")
+                    NumberBasis = UIReadText(wsActualDoc, "basisFA440_24")
+                    Set tbActual = wsActualDoc.ListObjects("tbFA440_24")
+                End If
+
+                If UIConfirmSkipDuplicate(Number, RangeToSearch, "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ", "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ", silent) Then GoTo nextDoc
+
+                Content = "РЅР°РґС…РѕРґР¶РµРЅРЅСЏ"  ' пїЅпїЅпїЅпїЅпїЅпїЅ: пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+                InputDate = Date
+
+                If tbActual.DataBodyRange Is Nothing Then GoTo nextDoc
+                ArrSizeX = tbAllData.ListColumns.count
+                ArrSizeY = 0
+                For Each DocRow In tbActual.DataBodyRange.Rows
+                    If Len(UICleanStr(wsActualDoc.Cells(DocRow.Row, 2).value)) > 0 Then ArrSizeY = ArrSizeY + 1
+                Next DocRow
+                If ArrSizeY = 0 Then GoTo nextDoc
+                ReDim ArrDoc(1 To ArrSizeY, 1 To ArrSizeX)
+
+                arrRow = 1
+                For Each DocRow In tbActual.DataBodyRange.Rows
+                    NameThings = UICleanStr(wsActualDoc.Cells(DocRow.Row, 2).value)
+                    If Len(NameThings) > 0 Then
+                        MensureThings = UICleanStr(wsActualDoc.Cells(DocRow.Row, 16).value)
+                        QuantityThings = UISafeNum(wsActualDoc.Cells(DocRow.Row, 8).value)
+                        ItemNumber = UICleanStr(wsActualDoc.Cells(DocRow.Row, 3).value)
+                        price = UISafeNum(wsActualDoc.Cells(DocRow.Row, 5).value)
+                        note = UICleanStr(wsActualDoc.Cells(DocRow.Row, 14).value)
+                        Note1 = ContentAdd
+                        Note2 = UICleanStr(wsActualDoc.Cells(DocRow.Row, 18).value)
+                        Note3 = UICleanStr(wsActualDoc.Cells(DocRow.Row, 19).value)
+                        CategoryThings = UICleanStr(wsActualDoc.Cells(DocRow.Row, 7).value)
+                        CategoryThingsTo = UICleanStr(wsActualDoc.Cells(DocRow.Row, 9).value)
+
+                        UIFillByContent ArrDoc, arrRow, InputDate, NameThings, MensureThings, CategoryThings, _
+                            QuantityThings, FromUnit, toUnit, fromMRP, toMRP, NumberBasis, DateDoc, Number, _
+                            NumberClear, note, Executor, ItemNumber, vbNullString, price, Service, Note1, Note2, Note3, _
+                            typeDoc, Content, CategoryThingsTo
+                        arrRow = arrRow + 1
+                    End If
+                Next DocRow
+
+            '*******************************************************************
             Case "FA818"
                 Number = UIReadText(wsActualDoc, "NumberInvFA818")
-                If UIConfirmSkipDuplicate(Number, RangeToSearch, "Документ існує", "Документ", silent) Then GoTo nextDoc
+                If UIConfirmSkipDuplicate(Number, RangeToSearch, "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ", "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ", silent) Then GoTo nextDoc
 
                 Service = UIReadText(wsActualDoc, "ServiceInvFA818")
                 Content = UIReadText(wsActualDoc, "ContentInvFA818")
@@ -559,7 +629,7 @@ Public Function UnivImportFolder(ByVal sFolder As String, Optional ByVal silent 
             '*******************************************************************
             Case "payroll440_57"
                 Number = UIReadText(wsActualDoc, "NumberInv440_57")
-                If UIConfirmSkipDuplicate(Number, RangeToSearch, "Документ існує", "Документ", silent) Then GoTo nextDoc
+                If UIConfirmSkipDuplicate(Number, RangeToSearch, "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ", "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ", silent) Then GoTo nextDoc
 
                 Service = UIReadText(wsActualDoc, "ServiceInv440_57")
                 Content = UIReadText(wsActualDoc, "ContentInv440_57")
@@ -603,7 +673,7 @@ Public Function UnivImportFolder(ByVal sFolder As String, Optional ByVal silent 
                                 Note2 = UICleanStr(wsActualDoc.Cells(28, cell.Column).value)
                                 Note3 = UICleanStr(wsActualDoc.Cells(30, cell.Column).value)
 
-                                If Content = "вибуття" Or Content = "внутрішнє переміщення" Then
+                                If Content = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ" Or Content = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ" Then
                                     fromMRP = UIReadText(wsActualDoc, "MRP_57")
                                     toMRP = UICleanStr(wsActualDoc.Cells(cell.Row, 2).value)
                                 Else
@@ -624,7 +694,7 @@ Public Function UnivImportFolder(ByVal sFolder As String, Optional ByVal silent 
             '*******************************************************************
             Case "WOffLaunch81_19"
                 Number = UIReadText(wsActualDoc, "NumberWOffLaunch81_19")
-                If UIConfirmSkipDuplicate(Number, RangeToSearch, "Документ існує", "Документ", silent) Then GoTo nextDoc
+                If UIConfirmSkipDuplicate(Number, RangeToSearch, "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ", "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ", silent) Then GoTo nextDoc
 
                 Service = UIReadText(wsActualDoc, "ServiceWOffLaunch81_19")
                 Content = UIReadText(wsActualDoc, "ContentWOffLaunch81_19")
@@ -675,7 +745,7 @@ Public Function UnivImportFolder(ByVal sFolder As String, Optional ByVal silent 
             '*******************************************************************
             Case "ActChangeState81_14"
                 Number = UIReadText(wsActualDoc, "NumberActChangeState81_14")
-                If UIConfirmSkipDuplicate(Number, RangeToSearch, "Документ з таким номером є в базі", "Документ", silent) Then GoTo nextDoc
+                If UIConfirmSkipDuplicate(Number, RangeToSearch, "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅ пїЅпїЅпїЅ", "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ", silent) Then GoTo nextDoc
 
                 typeDoc = UIReadText(wsActualDoc, "typeDocActChangeState81_14")
                 InputDate = Date
@@ -754,7 +824,7 @@ Public Function UnivImportFolder(ByVal sFolder As String, Optional ByVal silent 
             '*******************************************************************
             Case "ActQState81_1"
                 Number = UIReadText(wsActualDoc, "NumberActQState81_1")
-                If UIConfirmSkipDuplicate(Number, RangeToSearch, "Документ з таким номером є в базі", "Документ", silent) Then GoTo nextDoc
+                If UIConfirmSkipDuplicate(Number, RangeToSearch, "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅ пїЅпїЅпїЅ", "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ", silent) Then GoTo nextDoc
 
                 typeDoc = UIReadText(wsActualDoc, "typeDocActQState81_1")
                 InputDate = Date
@@ -833,7 +903,7 @@ Public Function UnivImportFolder(ByVal sFolder As String, Optional ByVal silent 
             '*******************************************************************
             Case "ActPlacement440_45"
                 Number = UIReadText(wsActualDoc, "NumberActPlacement440_45")
-                If UIConfirmSkipDuplicate(Number, RangeToSearch, "Документ з таким номером є в базі", "Документ", silent) Then GoTo nextDoc
+                If UIConfirmSkipDuplicate(Number, RangeToSearch, "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅ пїЅпїЅпїЅ", "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ", silent) Then GoTo nextDoc
 
                 Service = UIReadText(wsActualDoc, "ServiceActPlacement440_45")
                 typeDoc = UIReadText(wsActualDoc, "typeDocActPlacement440_45")
@@ -912,7 +982,7 @@ Public Function UnivImportFolder(ByVal sFolder As String, Optional ByVal silent 
             Case "Request"
                 Set wsAllRequest = Nothing
                 On Error Resume Next
-                Set wsAllRequest = wbAllData.Worksheets("База заявок")
+                Set wsAllRequest = wbAllData.Worksheets("пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ")
                 On Error GoTo ErrHandler
                 If wsAllRequest Is Nothing Then GoTo nextDoc
 
@@ -928,7 +998,7 @@ Public Function UnivImportFolder(ByVal sFolder As String, Optional ByVal silent 
                 On Error GoTo ErrHandler
 
                 Number = UIReadText(wsActualDoc, "NumberRequest")
-                If UIConfirmSkipDuplicate(Number, RangeToSearch, "Документ з таким номером є в базі", "Документ", silent) Then GoTo nextDoc
+                If UIConfirmSkipDuplicate(Number, RangeToSearch, "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅ пїЅпїЅпїЅ", "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ", silent) Then GoTo nextDoc
 
                 typeDoc = UIReadText(wsActualDoc, "typeDocRequest")
                 InputDate = Date
@@ -1015,7 +1085,7 @@ nextFile:
     Application.ScreenUpdating = True
 
     If Not silent Then
-        MsgBox "Документи внесені в базу! Імпортовано: " & importedCount & ". Рекомендовано оновити залишки", vbInformation, "Імпортовано"
+        MsgBox "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ! пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ: " & importedCount & ". пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ", vbInformation, "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
         Call UpdateResiduseDetailedAll
     End If
 
@@ -1035,14 +1105,14 @@ ErrHandler:
     Application.DisplayAlerts = True
     Application.ScreenUpdating = True
     If Not silent Then
-        MsgBox "Помилка під час імпорту файлів (" & errNum & "): " & errDesc, vbCritical, "Помилка імпорту"
+        MsgBox "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (" & errNum & "): " & errDesc, vbCritical, "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
     Else
         Err.Raise errNum, "UniversalImport", errDesc
     End If
 End Function
 
 '-------------------------------------------------------------------------------
-' Запис 27-колонкового рядка в масив AllData
+' пїЅпїЅпїЅпїЅпїЅ 27-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ AllData
 '-------------------------------------------------------------------------------
 Private Sub UIFillAllDataRow( _
     ByRef ArrDoc() As Variant, ByVal arrRow As Long, _
@@ -1103,7 +1173,7 @@ Private Sub UIFillByContent( _
     ByVal typeDoc As String, ByVal Content As String, ByVal CategoryThingsTo As String)
 
     Dim isOutOp As Boolean
-    isOutOp = (LCase$(Trim$(Content)) = "вибуття" Or LCase$(Trim$(Content)) = "внутрішнє переміщення")
+    isOutOp = (LCase$(Trim$(Content)) = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ" Or LCase$(Trim$(Content)) = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ")
     If isOutOp Then
         UIFillAllDataRow ArrDoc, arrRow, InputDate, NameThings, MensureThings, CategoryThings, _
             0#, qty, False, True, FromUnit, toUnit, fromMRP, toMRP, NumberBasis, DateDoc, Number, _
@@ -1118,7 +1188,7 @@ Private Sub UIFillByContent( _
 End Sub
 
 '-------------------------------------------------------------------------------
-' Безпечне додавання масиву у ListObject з явною кваліфікацією аркуша та Resize
+' пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ ListObject пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ Resize
 '-------------------------------------------------------------------------------
 Private Sub UIAppendArrayToTable( _
     ByVal wsTarget As Worksheet, ByVal tbTarget As ListObject, _
@@ -1167,7 +1237,7 @@ Private Function UIConfirmSkipDuplicate( _
         If silent Then
             UIConfirmSkipDuplicate = True
         Else
-            msgExist = MsgBox(docWord & ": " & Number & " вже рознесений в таблицю. Все одно рознести?", vbYesNo, dlgTitle)
+            msgExist = MsgBox(docWord & ": " & Number & " пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ?", vbYesNo, dlgTitle)
             UIConfirmSkipDuplicate = (msgExist = vbNo)
         End If
     End If

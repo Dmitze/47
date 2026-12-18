@@ -29,12 +29,12 @@ Sub UpdateResiduseDetailedAll()
     Dim vIn As Double, vOut As Double, qty As Double, v As Double
 
     Set wb = ThisWorkbook
-    Set wsData = wb.Worksheets("База")
-    Set wsOutput = wb.Worksheets("Залишки по підрозділах2")
+    Set wsData = wb.Worksheets("пїЅпїЅпїЅпїЅ")
+    Set wsOutput = wb.Worksheets("пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ2")
     Set tbAllData = wsData.ListObjects("AllData")
 
     If tbAllData.DataBodyRange Is Nothing Then
-        MsgBox "У таблиці AllData немає даних.", vbExclamation, "Залишки по підрозділах2"
+        MsgBox "пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ AllData пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ.", vbExclamation, "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ2"
         Exit Sub
     End If
 
@@ -46,27 +46,34 @@ Sub UpdateResiduseDetailedAll()
     Application.Calculation = xlCalculationManual
 
     With tbAllData
-        colFrom = .ListColumns("Звідки").Index
-        colTo = .ListColumns("Куди").Index
-        colIn = .ListColumns("Надійшло").Index
-        colOut = .ListColumns("Вибуло").Index
-        colDocType = .ListColumns("Тип документа").Index
-        colOp = .ListColumns("Запасне поле2").Index
-        colCode = .ListColumns("Код номенклатури").Index
-        colName = .ListColumns("Найменування").Index
-        colPrice = .ListColumns("Ціна").Index
-        colUnit = .ListColumns("Одиниця виміру").Index
-        colCat = .ListColumns("Категорія").Index
-        colCat3 = .ListColumns("Запасне поле3").Index
-        colNote = .ListColumns("Примітка").Index
-        col11 = .ListColumns("Поле 11").Index
-        col12 = .ListColumns("Поле 12").Index
+        colFrom = .ListColumns("пїЅпїЅпїЅпїЅпїЅ").Index
+        colTo = .ListColumns("пїЅпїЅпїЅпїЅ").Index
+        colIn = .ListColumns("пїЅпїЅпїЅпїЅпїЅпїЅпїЅ").Index
+        colOut = .ListColumns("пїЅпїЅпїЅпїЅпїЅпїЅ").Index
+        colDocType = .ListColumns("пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ").Index
+        colOp = .ListColumns("пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ2").Index
+        colCode = .ListColumns("пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ").Index
+        colName = .ListColumns("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ").Index
+        colPrice = .ListColumns("ЦіпїЅпїЅ").Index
+        colUnit = .ListColumns("пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ").Index
+        colCat = .ListColumns("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ").Index
+        ' пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ AA ("пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ3")
+        On Error Resume Next
+        colCat3 = .ListColumns("пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ3").Index
+        If Err.Number <> 0 Then
+            colCat3 = 0  ' пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 0 пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+            Err.Clear
+        End If
+        On Error GoTo ErrHandler
+        colNote = .ListColumns("пїЅпїЅпїЅпїЅпїЅпїЅпїЅ").Index
+        col11 = .ListColumns("пїЅпїЅпїЅпїЅ 11").Index
+        col12 = .ListColumns("пїЅпїЅпїЅпїЅ 12").Index
     End With
 
     data = tbAllData.DataBodyRange.Value2
-    skladName = "Склад"
+    skladName = "пїЅпїЅпїЅпїЅпїЅ"
 
-    ' Прохід 1: внутрішні підрозділи
+    ' пїЅпїЅпїЅпїЅпїЅпїЅ 1: пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
     Set dictInternal = CreateObject("Scripting.Dictionary")
     dictInternal.CompareMode = vbTextCompare
 
@@ -76,7 +83,7 @@ Sub UpdateResiduseDetailedAll()
         vOut = R2SafeNum(data(i, colOut))
 
         If R2IsSklad(uFrom) Then
-            If skladName = "Склад" And Len(uFrom) > 0 Then skladName = uFrom
+            If skladName = "пїЅпїЅпїЅпїЅпїЅ" And Len(uFrom) > 0 Then skladName = uFrom
             If vOut > 0 And Len(uTo) > 0 And Not R2IsSklad(uTo) And Not R2IsWriteOff(uTo) Then
                 dictInternal(uTo) = True
             End If
@@ -85,7 +92,7 @@ Sub UpdateResiduseDetailedAll()
         End If
     Next i
 
-    ' Прохід 2: агрегація за статусами (Common.gs / Config.gs)
+    ' пїЅпїЅпїЅпїЅпїЅпїЅ 2: пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (Common.gs / Config.gs)
     Set dictItemStat = CreateObject("Scripting.Dictionary")
     dictItemStat.CompareMode = vbTextCompare
     Set dictSkladMeta = CreateObject("Scripting.Dictionary")
@@ -113,21 +120,25 @@ Sub UpdateResiduseDetailedAll()
             item12 = R2Clean(data(i, col12))
 
             catFrom = R2Clean(data(i, colCat))
-            catTo = R2Clean(data(i, colCat3))
+            If colCat3 > 0 Then
+                catTo = R2Clean(data(i, colCat3))
+            Else
+                catTo = ""
+            End If
             If Len(catTo) = 0 Then catTo = catFrom
 
-            ' Ключ БЕЗ категорії та примітки
+            ' пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
             key = itemCode & "||" & itemName & "||" & itemPrice & "||" & itemUnit
 
             If R2IsWriteOff(uTo) Then
-                ' Статус "Знищено": списується з підрозділу, на Склад НЕ впливає
+                ' пїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ": пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
                 If vOut > 0 Then qty = vOut Else qty = vIn
                 If qty > 0 And Len(uFrom) > 0 And Not R2IsSklad(uFrom) Then
                     R2AddUnitStat dictUnitStat, dictUnitMeta, uFrom, key, 2, qty, catFrom, itemNote, item11, item12, False
                 End If
 
             ElseIf R2IsSklad(uFrom) And Not R2IsSklad(uTo) Then
-                ' Статус "Видано"
+                ' пїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅ"
                 If vOut > 0 Then qty = vOut Else qty = vIn
                 If qty > 0 Then
                     R2AddItemStat dictItemStat, dictSkladMeta, key, 1, qty, catFrom, itemNote, item11, item12, False
@@ -137,7 +148,7 @@ Sub UpdateResiduseDetailedAll()
                 End If
 
             ElseIf R2IsSklad(uTo) And Not R2IsSklad(uFrom) Then
-                ' Статус "Повернено" або "Отримано"
+                ' пїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ" пїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
                 If vIn > 0 Then qty = vIn Else qty = vOut
                 If qty > 0 Then
                     If R2IsReturnToSklad(uFrom, docType, opType, dictInternal) Then
@@ -149,7 +160,7 @@ Sub UpdateResiduseDetailedAll()
                 End If
 
             ElseIf Len(uFrom) > 0 And Len(uTo) > 0 And StrComp(uFrom, uTo, vbTextCompare) <> 0 Then
-                ' Передача між двома підрозділами
+                ' пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
                 If vOut > 0 Then qty = vOut Else qty = vIn
                 If qty > 0 Then
                     R2AddUnitStat dictUnitStat, dictUnitMeta, uFrom, key, 1, qty, catFrom, itemNote, item11, item12, False
@@ -164,7 +175,7 @@ Sub UpdateResiduseDetailedAll()
         End If
     Next i
 
-    ' Точний розмір буфера виводу
+    ' пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
     totalSlots = dictItemStat.count + 1
     For Each unitKey In dictUnitStat.keys
         Set d = dictUnitStat(unitKey)
@@ -174,14 +185,18 @@ Sub UpdateResiduseDetailedAll()
     ReDim out(1 To totalSlots, 1 To 14)
     n = 0
 
-    ' 1) Залишки на Складі: (Отримано + Повернено) - Видано > 0
+    ' 1) пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ: (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ + пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ) - пїЅпїЅпїЅпїЅпїЅпїЅ > 0
     allKeys = dictItemStat.keys
     For k = 0 To dictItemStat.count - 1
         st = dictItemStat(allKeys(k))
         v = Round(CDbl(st(0)) + CDbl(st(2)) - CDbl(st(1)), 6)
         If v > 0 Then
             parts = Split(allKeys(k), "||")
-            meta = dictSkladMeta(allKeys(k))
+            If dictSkladMeta.exists(allKeys(k)) Then
+                meta = dictSkladMeta(allKeys(k))
+            Else
+                meta = Array("", "", "", "")
+            End If
             n = n + 1
             out(n, 1) = n
             out(n, 2) = parts(1)
@@ -195,13 +210,13 @@ Sub UpdateResiduseDetailedAll()
             out(n, 11) = meta(3)
             out(n, 12) = skladName
             out(n, 13) = R2SafeNum(parts(2)) * v
-            out(n, 14) = parts(1) & ", ц. " & parts(2) & ", зал: " & _
-                         v & " " & parts(3) & " " & skladName & ", пр " & meta(1) & _
-                         ", кат " & meta(0) & ", к.н " & parts(0)
+            out(n, 14) = parts(1) & ", пїЅ. " & parts(2) & ", пїЅпїЅпїЅ: " & _
+                         v & " " & parts(3) & " " & skladName & ", пїЅпїЅ " & meta(1) & _
+                         ", пїЅпїЅпїЅ " & meta(0) & ", пїЅ.пїЅ " & parts(0)
         End If
     Next k
 
-    ' 2) Залишки по підрозділах: max(0, Видано - Повернено - Знищено) > 0
+    ' 2) пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ: max(0, пїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅпїЅпїЅ) > 0
     For Each unitKey In dictUnitStat.keys
         If Not R2IsWriteOff(CStr(unitKey)) And Not R2IsSklad(CStr(unitKey)) Then
             Set d = dictUnitStat(unitKey)
@@ -212,7 +227,11 @@ Sub UpdateResiduseDetailedAll()
                 If v > 0 Then
                     parts = Split(allKeys(k), "||")
                     metaKey = CStr(unitKey) & "||" & CStr(allKeys(k))
-                    meta = dictUnitMeta(metaKey)
+                    If dictUnitMeta.exists(metaKey) Then
+                        meta = dictUnitMeta(metaKey)
+                    Else
+                        meta = Array("", "", "", "")
+                    End If
 
                     n = n + 1
                     out(n, 1) = n
@@ -227,9 +246,9 @@ Sub UpdateResiduseDetailedAll()
                     out(n, 11) = meta(3)
                     out(n, 12) = CStr(unitKey)
                     out(n, 13) = R2SafeNum(parts(2)) * v
-                    out(n, 14) = parts(1) & ", ц. " & parts(2) & ", зал: " & _
-                                 v & " " & parts(3) & " " & unitKey & ", пр " & meta(1) & _
-                                 ", кат " & meta(0) & ", к.н " & parts(0)
+                    out(n, 14) = parts(1) & ", пїЅ. " & parts(2) & ", пїЅпїЅпїЅ: " & _
+                                 v & " " & parts(3) & " " & unitKey & ", пїЅпїЅ " & meta(1) & _
+                                 ", пїЅпїЅпїЅ " & meta(0) & ", пїЅ.пїЅ " & parts(0)
                 End If
             Next k
         End If
@@ -239,19 +258,19 @@ Sub UpdateResiduseDetailedAll()
     wsOutput.Cells.ClearContents
 
     With wsOutput
-        .Cells(2, 1).value = "№"
-        .Cells(2, 2).value = "Найменування"
-        .Cells(2, 3).value = "Ціна"
-        .Cells(2, 4).value = "Залишок"
-        .Cells(2, 5).value = "Примітка"
-        .Cells(2, 6).value = "Категорія"
-        .Cells(2, 7).value = "Одиниця виміру"
-        .Cells(2, 8).value = "Код номенклатури"
-        .Cells(2, 9).value = "Поле 10"
-        .Cells(2, 10).value = "Поле 11"
-        .Cells(2, 11).value = "Поле 12"
-        .Cells(2, 12).value = "Підрозділ"
-        .Cells(2, 13).value = "Сума (ціна х кількість)"
+        .Cells(2, 1).value = "пїЅ"
+        .Cells(2, 2).value = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
+        .Cells(2, 3).value = "ЦіпїЅпїЅ"
+        .Cells(2, 4).value = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
+        .Cells(2, 5).value = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
+        .Cells(2, 6).value = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
+        .Cells(2, 7).value = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ"
+        .Cells(2, 8).value = "пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
+        .Cells(2, 9).value = "пїЅпїЅпїЅпїЅ 10"
+        .Cells(2, 10).value = "пїЅпїЅпїЅпїЅ 11"
+        .Cells(2, 11).value = "пїЅпїЅпїЅпїЅ 12"
+        .Cells(2, 12).value = "ПіпїЅпїЅпїЅпїЅпїЅпїЅ"
+        .Cells(2, 13).value = "пїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ)"
     End With
 
     If n > 0 Then
@@ -265,7 +284,7 @@ Sub UpdateResiduseDetailedAll()
 
     On Error Resume Next
     wsOutput.Range("RngSumRes").Formula = "=SUBTOTAL(9,M3:M" & lastRowRes & ")"
-    wsOutput.Range("RngTotalRes").value = "Всього:"
+    wsOutput.Range("RngTotalRes").value = "пїЅпїЅпїЅпїЅпїЅпїЅ:"
     Err.Clear
     On Error GoTo ErrHandler
 
@@ -276,14 +295,14 @@ CleanExit:
     Application.Calculation = xlCalculationAutomatic
     Application.EnableEvents = True
     Application.ScreenUpdating = True
-    MsgBox "Оновлення залишків завершено! Позицій: " & n, vbInformation, "Залишки по підрозділах2"
+    MsgBox "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ! пїЅпїЅпїЅпїЅпїЅпїЅпїЅ: " & n, vbInformation, "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ2"
     Exit Sub
 
 ErrHandler:
     Application.Calculation = xlCalculationAutomatic
     Application.EnableEvents = True
     Application.ScreenUpdating = True
-    MsgBox "Помилка " & Err.Number & ": " & Err.Description, vbCritical, "UpdateResiduseDetailedAll"
+    MsgBox "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ " & Err.Number & ": " & Err.Description, vbCritical, "UpdateResiduseDetailedAll"
 End Sub
 
 Private Sub R2AddItemStat(ByRef dict As Object, ByRef dictMeta As Object, _
@@ -328,21 +347,21 @@ Private Sub R2AddUnitStat(ByRef dictUnits As Object, ByRef dictMeta As Object, _
 End Sub
 
 Private Function R2IsSklad(ByVal u As String) As Boolean
-    R2IsSklad = (Left$(LCase$(Trim$(u)), 5) = "склад")
+    R2IsSklad = (Left$(LCase$(Trim$(u)), 5) = "пїЅпїЅпїЅпїЅпїЅ")
 End Function
 
 Private Function R2IsWriteOff(ByVal u As String) As Boolean
     Dim t As String
     t = LCase$(Trim$(u))
-    R2IsWriteOff = (Len(t) = 0 Or InStr(1, t, "списан", vbTextCompare) > 0 Or InStr(1, t, "знищен", vbTextCompare) > 0)
+    R2IsWriteOff = (Len(t) = 0 Or InStr(1, t, "пїЅпїЅпїЅпїЅпїЅпїЅ", vbTextCompare) > 0 Or InStr(1, t, "пїЅпїЅпїЅпїЅпїЅпїЅ", vbTextCompare) > 0)
 End Function
 
 Private Function R2IsReturnToSklad(ByVal uFrom As String, ByVal docType As String, ByVal opType As String, ByVal dictInternal As Object) As Boolean
     If Len(uFrom) = 0 Then Exit Function
     If R2IsSklad(uFrom) Then Exit Function
-    If StrComp(uFrom, "А4219", vbTextCompare) = 0 Then Exit Function
-    If InStr(1, docType, "акт приймання-передач", vbTextCompare) > 0 Then Exit Function
-    If dictInternal.exists(uFrom) Or opType = "внутрішнє переміщення" Then
+    If StrComp(uFrom, "пїЅ4219", vbTextCompare) = 0 Then Exit Function
+    If InStr(1, docType, "пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅ", vbTextCompare) > 0 Then Exit Function
+    If dictInternal.exists(uFrom) Or opType = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ" Then
         R2IsReturnToSklad = True
     End If
 End Function
